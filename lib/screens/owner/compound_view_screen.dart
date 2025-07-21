@@ -6,6 +6,7 @@ import '../../widgets/forms/room_form.dart';
 import '../../widgets/forms/short_stay_room_form.dart';
 import '../../widgets/booking/simple_booking_widget.dart';
 import '../../widgets/booking/booking_confirmation_dialog.dart';
+import '../../widgets/dialogs/combined_property_dialog.dart';
 
 class CompoundViewScreen extends StatefulWidget {
   final Compound compound;
@@ -35,40 +36,26 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
   void _showAddPropertyDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Select Business Type'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.hotel, color: Color(0xFF4F6CAD)),
-              title: const Text('Long Stay'),
-              subtitle: const Text('Bachelor, Single, Apartment, House'),
-              onTap: () {
-                Navigator.pop(context);
-                _showPropertyTypeDialog('long_stay');
-              },
+      builder: (context) => CombinedPropertyDialog(
+        compound: widget.compound,
+        onPropertyCreated: (property, goDirectToRooms) {
+          setState(() {
+            _properties.add(property);
+          });
+          widget.onAddProperty(property);
+          
+          if (goDirectToRooms) {
+            // Auto-navigate to property frame
+            _navigateToPropertyFrame(property);
+          }
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('${property['propertyName']} created! ${goDirectToRooms ? 'Adding rooms...' : ''}'),
+              backgroundColor: Colors.green,
             ),
-            ListTile(
-              leading: const Icon(Icons.event, color: Color(0xFF4F6CAD)),
-              title: const Text('Short Stay'),
-              subtitle: const Text('Hotel rooms, Guest house'),
-              onTap: () {
-                Navigator.pop(context);
-                _showPropertyTypeDialog('short_stay');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.restaurant, color: Color(0xFF4F6CAD)),
-              title: const Text('Dining'),
-              subtitle: const Text('Restaurant, Cafe, Bar'),
-              onTap: () {
-                Navigator.pop(context);
-                _showPropertyTypeDialog('dining');
-              },
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

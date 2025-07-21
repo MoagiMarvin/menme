@@ -41,9 +41,9 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
             widget.onImagesSelected(newImages);
           });
         } else {
-          // For mobile, store the file path
+          // For mobile, store the file path as string
           final newImages = List<dynamic>.from(widget.selectedImages);
-          newImages.add(File(image.path));
+          newImages.add(image.path);
           widget.onImagesSelected(newImages);
         }
       });
@@ -99,8 +99,13 @@ class _ImagePickerWidgetState extends State<ImagePickerWidget> {
                 );
               }
             } else {
-              // For mobile, display the image from file
-              if (widget.selectedImages[index] is File) {
+              // For mobile, display the image from file path
+              if (widget.selectedImages[index] is String) {
+                imageWidget = Image.file(
+                  File(widget.selectedImages[index]),
+                  fit: BoxFit.cover,
+                );
+              } else if (widget.selectedImages[index] is File) {
                 imageWidget = Image.file(
                   widget.selectedImages[index],
                   fit: BoxFit.cover,
