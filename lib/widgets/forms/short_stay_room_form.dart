@@ -215,216 +215,358 @@ class _ShortStayRoomFormState extends State<ShortStayRoomForm> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.initialData != null;
+    final theme = Theme.of(context);
     
     return Form(
       key: formKey,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Room type dropdown (only for non-holiday homes)
-            if (!widget.isHolidayHome) ...[
-              const SizedBox(height: 16),
-              const Text(
-                'Room Type',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+            // Room Details Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.isHolidayHome ? 'Holiday Home Details' : 'Room Details',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Room type dropdown (only for non-holiday homes)
+                    if (!widget.isHolidayHome) ...[
+                      DropdownButtonFormField<String>(
+                        value: selectedRoomType,
+                        decoration: InputDecoration(
+                          labelText: 'Room Type',
+                          prefixIcon: const Icon(Icons.hotel),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          hintText: 'Select room type',
+                        ),
+                        items: getRoomTypesForProperty(widget.propertyType).map((String roomType) {
+                          return DropdownMenuItem<String>(
+                            value: roomType,
+                            child: Text(roomType),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            selectedRoomType = newValue;
+                          });
+                        },
+                        validator: (value) {
+                          if (!widget.isHolidayHome && (value == null || value.isEmpty)) {
+                            return 'Please select a room type';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    TextFormField(
+                      controller: descriptionController,
+                      decoration: InputDecoration(
+                        labelText: widget.isHolidayHome ? 'Property Description' : 'Room Description',
+                        prefixIcon: const Icon(Icons.description),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        hintText: widget.isHolidayHome 
+                          ? 'Describe your holiday home...'
+                          : 'Describe this room type...',
+                      ),
+                      maxLines: 3,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a description';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                value: selectedRoomType,
-                decoration: InputDecoration(
-                  hintText: 'Select room type',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                ),
-                items: getRoomTypesForProperty(widget.propertyType).map((String roomType) {
-                  return DropdownMenuItem<String>(
-                    value: roomType,
-                    child: Text(roomType),
-                  );
-                }).toList(),
-                onChanged: (String? newValue) {
-                  setState(() {
-                    selectedRoomType = newValue;
-                  });
-                },
-                validator: (value) {
-                  if (!widget.isHolidayHome && (value == null || value.isEmpty)) {
-                    return 'Please select a room type';
-                  }
-                  return null;
-                },
-              ),
-            ],
-            
-            // Nightly price and max guests
-            Row(
-              children: [
-                Expanded(
-                  child: FormFields.buildTextField(
-                    label: widget.isHolidayHome ? 'Property Price per Night (R)' : 'Nightly Price (R)',
-                    controller: nightlyPriceController,
-                    hint: widget.isHolidayHome ? 'e.g., 2000' : 'e.g., 500',
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter nightly price';
-                      }
-                      if (double.tryParse(value) == null) {
-                        return 'Please enter a valid price';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: FormFields.buildTextField(
-                    label: widget.isHolidayHome ? 'Total Capacity' : 'Max Guests',
-                    controller: maxGuestsController,
-                    hint: widget.isHolidayHome ? 'e.g., 8' : 'e.g., 2',
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Required';
-                      }
-                      final guests = int.tryParse(value);
-                      if (guests == null || guests <= 0) {
-                        return 'Must be > 0';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-              ],
             ),
-            
-            // Quantity and Available
-            Row(
-              children: [
-                Expanded(
-                  child: FormFields.buildTextField(
-                    label: widget.isHolidayHome ? 'Total Properties' : 'Total Quantity',
-                    controller: quantityController,
-                    hint: widget.isHolidayHome ? 'e.g., 3' : 'e.g., 10',
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Required';
-                      }
-                      final num = int.tryParse(value);
-                      if (num == null || num <= 0) {
-                        return 'Must be > 0';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: FormFields.buildTextField(
-                    label: 'Available',
-                    controller: availableController,
-                    hint: widget.isHolidayHome ? 'e.g., 2' : 'e.g., 8',
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Required';
-                      }
-                      final available = int.tryParse(value);
-                      final quantity = int.tryParse(quantityController.text);
-                      if (available == null || available < 0) {
-                        return 'Must be ≥ 0';
-                      }
-                      if (quantity != null && available > quantity) {
-                        return 'Cannot exceed quantity';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-              ],
-            ),
-            
-            // Description
-            FormFields.buildTextField(
-              label: widget.isHolidayHome ? 'Property Description' : 'Room Type Description',
-              controller: descriptionController,
-              hint: widget.isHolidayHome ? 'Describe this holiday home and its features for guests' : 'Describe this room type and its features for guests',
-              maxLines: 4,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return widget.isHolidayHome ? 'Please enter a property description' : 'Please enter a room type description';
-                }
-                return null;
-              },
-            ),
-            
-            // Room amenities
-            FormFields.buildCheckboxList(
-              label: widget.isHolidayHome ? 'Property Amenities' : 'Room Amenities',
-              items: roomAmenities,
-              onChanged: (newItems) {
-                setState(() {
-                  for (int i = 0; i < roomAmenities.length; i++) {
-                    roomAmenities[i]['selected'] = newItems[i]['selected'];
-                  }
-                });
-              },
-            ),
-            
-            // Image picker
             const SizedBox(height: 16),
-            Text(
-              widget.isHolidayHome ? 'Property Images' : 'Room Type Images',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
+
+            // Pricing & Capacity Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Pricing & Capacity',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Set nightly rates and guest capacity',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: nightlyPriceController,
+                            decoration: InputDecoration(
+                              labelText: widget.isHolidayHome ? 'Property Price per Night (R)' : 'Nightly Price (R)',
+                              prefixIcon: const Icon(Icons.attach_money),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              hintText: widget.isHolidayHome ? 'e.g., 2000' : 'e.g., 500',
+                              prefixText: 'R ',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter nightly price';
+                              }
+                              if (double.tryParse(value) == null) {
+                                return 'Please enter a valid price';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: maxGuestsController,
+                            decoration: InputDecoration(
+                              labelText: widget.isHolidayHome ? 'Total Capacity' : 'Max Guests',
+                              prefixIcon: const Icon(Icons.people),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              hintText: widget.isHolidayHome ? 'e.g., 8' : 'e.g., 2',
+                              suffixText: 'guests',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Required';
+                              }
+                              final guests = int.tryParse(value);
+                              if (guests == null || guests <= 0) {
+                                return 'Must be > 0';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              widget.isHolidayHome ? 'Add high-quality images of this holiday home to attract more bookings' : 'Add high-quality images of this room type to attract more bookings',
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.grey,
+            const SizedBox(height: 16),
+
+            // Availability Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Availability',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.isHolidayHome ? 'Manage property quantity and availability' : 'Manage room quantity and availability',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: quantityController,
+                            decoration: InputDecoration(
+                              labelText: widget.isHolidayHome ? 'Total Properties' : 'Total Quantity',
+                              prefixIcon: const Icon(Icons.inventory),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              hintText: widget.isHolidayHome ? 'e.g., 3' : 'e.g., 10',
+                              suffixText: widget.isHolidayHome ? 'properties' : 'rooms',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Required';
+                              }
+                              final num = int.tryParse(value);
+                              if (num == null || num <= 0) {
+                                return 'Must be > 0';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: availableController,
+                            decoration: InputDecoration(
+                              labelText: 'Available',
+                              prefixIcon: const Icon(Icons.check_circle),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              hintText: widget.isHolidayHome ? 'e.g., 2' : 'e.g., 8',
+                              suffixText: widget.isHolidayHome ? 'properties' : 'rooms',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Required';
+                              }
+                              final available = int.tryParse(value);
+                              final quantity = int.tryParse(quantityController.text);
+                              if (available == null || available < 0) {
+                                return 'Must be ≥ 0';
+                              }
+                              if (quantity != null && available > quantity) {
+                                return 'Cannot exceed quantity';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            ImagePickerWidget(
-              selectedImages: selectedImages,
-              maxImages: maxImages,
-              onImagesSelected: (imgs) {
-                setState(() {
-                  selectedImages = imgs.map((img) {
-                    if (img is String) return img;
-                    if (img is XFile) return img.path;
-                    if (img is File) return img.path;
-                    return img.toString();
-                  }).toList();
-                });
-              },
+            const SizedBox(height: 16),
+
+            // Amenities Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.isHolidayHome ? 'Property Amenities' : 'Room Amenities',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.isHolidayHome ? 'Select amenities available in this property' : 'Select amenities available in this room type',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: roomAmenities.map((amenity) {
+                        final selected = amenity['selected'] as bool;
+                        return FilterChip(
+                          label: Text(amenity['name']),
+                          selected: selected,
+                          selectedColor: theme.primaryColor.withOpacity(0.2),
+                          checkmarkColor: theme.primaryColor,
+                          onSelected: (isSelected) {
+                            setState(() {
+                              amenity['selected'] = isSelected;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Images Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.isHolidayHome ? 'Property Images' : 'Room Images',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Add up to $maxImages images to attract more bookings',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ImagePickerWidget(
+                      selectedImages: selectedImages,
+                      maxImages: maxImages,
+                      onImagesSelected: (imgs) {
+                        setState(() {
+                          selectedImages = imgs.map((img) {
+                            if (img is String) return img;
+                            if (img is XFile) return img.path;
+                            if (img is File) return img.path;
+                            return img.toString();
+                          }).toList();
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
             
-            const SizedBox(height: 30),
-            
-            // Submit button
+            const SizedBox(height: 32),
+
+            // Submit Button
             SizedBox(
               width: double.infinity,
+              height: 50,
               child: ElevatedButton(
                 onPressed: submitForm,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4F6CAD),
+                  backgroundColor: theme.primaryColor,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  elevation: 2,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: Text(
@@ -433,7 +575,7 @@ class _ShortStayRoomFormState extends State<ShortStayRoomForm> {
                     : (isEditing ? 'Update Room Type' : 'Add Room Type'),
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

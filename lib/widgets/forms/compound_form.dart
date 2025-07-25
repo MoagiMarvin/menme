@@ -97,16 +97,6 @@ class _CompoundFormState extends State<CompoundForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
-            Text(
-              'Create New Compound',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.primaryColor,
-              ),
-            ),
-            const SizedBox(height: 24),
-
             // Basic Information Card
             Card(
               elevation: 2,

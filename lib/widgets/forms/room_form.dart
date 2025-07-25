@@ -142,150 +142,270 @@ class _RoomFormState extends State<RoomForm> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.initialData != null;
+    final theme = Theme.of(context);
     
     return Form(
       key: formKey,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Room title/name
-            FormFields.buildTextField(
-              label: 'Room Name',
-              controller: titleController,
-              hint: 'e.g., Standard Bachelor, Premium Single',
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter a room name';
-                }
-                return null;
-              },
-            ),
-            
-            // Price
-            FormFields.buildTextField(
-              label: 'Price (R)',
-              controller: priceController,
-              hint: 'e.g., 3000',
-              keyboardType: TextInputType.number,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter the price';
-                }
-                if (double.tryParse(value) == null) {
-                  return 'Please enter a valid price';
-                }
-                return null;
-              },
-            ),
-            
-            // Quantity and Available
-            Row(
-              children: [
-                Expanded(
-                  child: FormFields.buildTextField(
-                    label: 'Total Quantity',
-                    controller: quantityController,
-                    hint: 'e.g., 10',
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Required';
-                      }
-                      final num = int.tryParse(value);
-                      if (num == null || num <= 0) {
-                        return 'Must be > 0';
-                      }
-                      return null;
-                    },
-                  ),
+            // Room Details Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Room Details',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: titleController,
+                      decoration: InputDecoration(
+                        labelText: 'Room Name',
+                        prefixIcon: const Icon(Icons.bed),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        hintText: 'e.g., Standard Bachelor, Premium Single',
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a room name';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: priceController,
+                      decoration: InputDecoration(
+                        labelText: 'Price (R)',
+                        prefixIcon: const Icon(Icons.attach_money),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        hintText: 'e.g., 3000',
+                        prefixText: 'R ',
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter the price';
+                        }
+                        if (double.tryParse(value) == null) {
+                          return 'Please enter a valid price';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: FormFields.buildTextField(
-                    label: 'Available',
-                    controller: availableController,
-                    hint: 'e.g., 8',
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Required';
-                      }
-                      final available = int.tryParse(value);
-                      final quantity = int.tryParse(quantityController.text);
-                      if (available == null || available < 0) {
-                        return 'Must be ≥ 0';
-                      }
-                      if (quantity != null && available > quantity) {
-                        return 'Cannot exceed quantity';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-              ],
-            ),
-            
-            // Room amenities
-            FormFields.buildCheckboxList(
-              label: 'Room Amenities',
-              items: roomAmenities,
-              onChanged: (newItems) {
-                setState(() {
-                  for (int i = 0; i < roomAmenities.length; i++) {
-                    roomAmenities[i]['selected'] = newItems[i]['selected'];
-                  }
-                });
-              },
-            ),
-            
-            
-            // Image picker
-            const SizedBox(height: 16),
-            const Text(
-              'Room Images',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
               ),
             ),
-            const SizedBox(height: 8),
-            ImagePickerWidget(
-              selectedImages: selectedImages,
-              maxImages: maxImages,
-              onImagesSelected: (imgs) {
-                setState(() {
-                  selectedImages = imgs.map((img) {
-                    if (img is String) return img;
-                    if (img is XFile) return img.path;
-                    if (img is File) return img.path;
-                    return img.toString();
-                  }).toList();
-                });
-              },
+            const SizedBox(height: 16),
+
+            // Availability Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Availability',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Manage room quantity and availability',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: quantityController,
+                            decoration: InputDecoration(
+                              labelText: 'Total Quantity',
+                              prefixIcon: const Icon(Icons.inventory),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              hintText: 'e.g., 10',
+                              suffixText: 'rooms',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Required';
+                              }
+                              final num = int.tryParse(value);
+                              if (num == null || num <= 0) {
+                                return 'Must be > 0';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: availableController,
+                            decoration: InputDecoration(
+                              labelText: 'Available',
+                              prefixIcon: const Icon(Icons.check_circle),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              hintText: 'e.g., 8',
+                              suffixText: 'rooms',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Required';
+                              }
+                              final available = int.tryParse(value);
+                              final quantity = int.tryParse(quantityController.text);
+                              if (available == null || available < 0) {
+                                return 'Must be ≥ 0';
+                              }
+                              if (quantity != null && available > quantity) {
+                                return 'Cannot exceed quantity';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
-            
-            const SizedBox(height: 30),
-            
-            // Submit button
+            const SizedBox(height: 16),
+
+            // Amenities Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Room Amenities',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Select amenities available in this room type',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: roomAmenities.map((amenity) {
+                        final selected = amenity['selected'] as bool;
+                        return FilterChip(
+                          label: Text(amenity['name']),
+                          selected: selected,
+                          selectedColor: theme.primaryColor.withOpacity(0.2),
+                          checkmarkColor: theme.primaryColor,
+                          onSelected: (isSelected) {
+                            setState(() {
+                              amenity['selected'] = isSelected;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Images Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Room Images',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Add up to $maxImages images of this room type',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ImagePickerWidget(
+                      selectedImages: selectedImages,
+                      maxImages: maxImages,
+                      onImagesSelected: (imgs) {
+                        setState(() {
+                          selectedImages = imgs.map((img) {
+                            if (img is String) return img;
+                            if (img is XFile) return img.path;
+                            if (img is File) return img.path;
+                            return img.toString();
+                          }).toList();
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+
+            // Submit Button
             SizedBox(
               width: double.infinity,
+              height: 50,
               child: ElevatedButton(
                 onPressed: submitForm,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4F6CAD),
+                  backgroundColor: theme.primaryColor,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  elevation: 2,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: Text(
                   isEditing ? 'Update Room' : 'Add Room',
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

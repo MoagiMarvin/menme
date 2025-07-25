@@ -686,46 +686,89 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
   }
   
   void _showLongStayRoomForm() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            title: Text('Add ${widget.property['propertyType']} Room'),
-            backgroundColor: const Color(0xFF4F6CAD),
-            foregroundColor: Colors.white,
-          ),
-          body: RoomForm(
-            propertyType: widget.property['propertyType'],
-            compoundId: widget.compound.id,
-            onSubmit: (roomData) {
-              final newRoom = {
-                'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                'propertyName': widget.property['propertyName'],
-                'roomName': roomData['title'],
-                'price': roomData['price'],
-                'quantity': roomData['quantity'],
-                'available': roomData['available'],
-                'amenities': roomData['amenities'],
-                'images': roomData['images'],
-                'systemType': 'long_stay',
-              };
-              
-              setState(() {
-                _rooms.add(newRoom);
-              });
-              
-              widget.onRoomAdded(newRoom);
-              Navigator.pop(context);
-              
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('${widget.property['propertyType']} room added successfully!'),
-                  backgroundColor: Colors.green,
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.9,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          children: [
+            // Handle bar
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            // Header
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Colors.grey[200]!),
                 ),
-              );
-            },
-          ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Add ${widget.property['propertyType']} Room',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2D3142),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            // Form content
+            Expanded(
+              child: RoomForm(
+                propertyType: widget.property['propertyType'],
+                compoundId: widget.compound.id,
+                onSubmit: (roomData) {
+                  final newRoom = {
+                    'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                    'propertyName': widget.property['propertyName'],
+                    'roomName': roomData['title'],
+                    'price': roomData['price'],
+                    'quantity': roomData['quantity'],
+                    'available': roomData['available'],
+                    'amenities': roomData['amenities'],
+                    'images': roomData['images'],
+                    'systemType': 'long_stay',
+                  };
+                  
+                  setState(() {
+                    _rooms.add(newRoom);
+                  });
+                  
+                  widget.onRoomAdded(newRoom);
+                  Navigator.pop(context);
+                  
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('${widget.property['propertyType']} room added successfully!'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -735,50 +778,93 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
     final propertyType = widget.property['propertyType'];
     final isHolidayHome = propertyType == 'Holiday Home';
     
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            title: Text(isHolidayHome ? 'Add Holiday Home' : 'Add ${propertyType} Room'),
-            backgroundColor: const Color(0xFF4F6CAD),
-            foregroundColor: Colors.white,
-          ),
-          body: ShortStayRoomForm(
-            propertyType: propertyType,
-            compoundId: widget.compound.id,
-            isHolidayHome: isHolidayHome,
-            onSubmit: (roomData) {
-              final newRoom = {
-                'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                'propertyName': widget.property['propertyName'],
-                'roomName': isHolidayHome ? propertyType : roomData['roomType'],
-                'price': roomData['nightlyPrice'],
-                'maxGuests': roomData['maxGuests'],
-                'description': roomData['description'],
-                'quantity': roomData['quantity'],
-                'available': roomData['available'],
-                'amenities': roomData['amenities'],
-                'images': roomData['images'],
-                'systemType': 'short_stay',
-                'isHolidayHome': isHolidayHome,
-              };
-              
-              setState(() {
-                _rooms.add(newRoom);
-              });
-              
-              widget.onRoomAdded(newRoom);
-              Navigator.pop(context);
-              
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(isHolidayHome ? 'Holiday Home added successfully!' : '${propertyType} room added successfully!'),
-                  backgroundColor: Colors.green,
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.9,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          children: [
+            // Handle bar
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            // Header
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Colors.grey[200]!),
                 ),
-              );
-            },
-          ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    isHolidayHome ? 'Add Holiday Home' : 'Add ${propertyType} Room',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2D3142),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            // Form content
+            Expanded(
+              child: ShortStayRoomForm(
+                propertyType: propertyType,
+                compoundId: widget.compound.id,
+                isHolidayHome: isHolidayHome,
+                onSubmit: (roomData) {
+                  final newRoom = {
+                    'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                    'propertyName': widget.property['propertyName'],
+                    'roomName': isHolidayHome ? propertyType : roomData['roomType'],
+                    'price': roomData['nightlyPrice'],
+                    'maxGuests': roomData['maxGuests'],
+                    'description': roomData['description'],
+                    'quantity': roomData['quantity'],
+                    'available': roomData['available'],
+                    'amenities': roomData['amenities'],
+                    'images': roomData['images'],
+                    'systemType': 'short_stay',
+                    'isHolidayHome': isHolidayHome,
+                  };
+                  
+                  setState(() {
+                    _rooms.add(newRoom);
+                  });
+                  
+                  widget.onRoomAdded(newRoom);
+                  Navigator.pop(context);
+                  
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(isHolidayHome ? 'Holiday Home added successfully!' : '${propertyType} room added successfully!'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
