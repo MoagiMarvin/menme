@@ -63,42 +63,87 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
   double get occupancyRate => totalRooms > 0 ? (occupiedRooms / totalRooms) * 100 : 0;
 
   void _showAddCompoundDialog() {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (context) => Dialog(
-        child: Container(
-          width: 600,
-          height: 700,
-          padding: const EdgeInsets.all(16),
-          child: CompoundForm(
-            onSubmit: (compoundData) {
-              setState(() {
-                _compounds.add(
-                  Compound(
-                    id: DateTime.now().millisecondsSinceEpoch.toString(),
-                    name: compoundData['name'],
-                    street: compoundData['street'],
-                    city: compoundData['city'],
-                    province: compoundData['province'],
-                    postalCode: compoundData['postalCode'],
-                    description: compoundData['description'],
-                    amenities: List<String>.from(compoundData['amenities']),
-                    tags: List<String>.from(compoundData['tags']),
-                    latitude: compoundData['latitude'],
-                    longitude: compoundData['longitude'],
-                    images: List<String>.from(compoundData['images']),
-                  ),
-                );
-              });
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Compound added successfully!'),
-                  backgroundColor: Colors.green,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.9,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          children: [
+            // Handle bar
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            // Header
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Colors.grey[200]!),
                 ),
-              );
-            },
-          ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Add New Compound',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2D3142),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            // Form content
+            Expanded(
+              child: CompoundForm(
+                onSubmit: (compoundData) {
+                  setState(() {
+                    _compounds.add(
+                      Compound(
+                        id: DateTime.now().millisecondsSinceEpoch.toString(),
+                        name: compoundData['name'],
+                        street: compoundData['street'],
+                        city: compoundData['city'],
+                        province: compoundData['province'],
+                        postalCode: '',
+                        description: '',
+                        amenities: [],
+                        tags: List<String>.from(compoundData['tags']),
+                        latitude: compoundData['latitude'],
+                        longitude: compoundData['longitude'],
+                        images: [],
+                      ),
+                    );
+                  });
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Compound added successfully!'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
