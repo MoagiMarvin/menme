@@ -40,7 +40,6 @@ class _CompoundPropertyFormState extends State<CompoundPropertyForm> {
   final List<String> _longTermPropertyTypes = [
     'Bachelor',
     'Single Room',
-    'Shared Room', 
     'Apartment',
     'House',
   ];
@@ -48,7 +47,6 @@ class _CompoundPropertyFormState extends State<CompoundPropertyForm> {
   final List<String> _shortTermPropertyTypes = [
     'Bachelor',
     'Single Room',
-    'Shared Room',
     'House',
     'Villa',
     'Lodge',

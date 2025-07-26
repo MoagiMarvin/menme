@@ -67,7 +67,6 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
       propertyTypes = [
         {'type': 'Bachelor', 'description': 'Monthly rental - Single room with private bathroom'},
         {'type': 'Single Room', 'description': 'Monthly rental - One bedroom with shared facilities'},
-        {'type': 'Shared Room', 'description': 'Monthly rental - Shared accommodation space'},
         {'type': 'Apartment', 'description': 'Monthly rental - Multi-room apartment unit'},
         {'type': 'House', 'description': 'Monthly rental - Full house rental'},
       ];

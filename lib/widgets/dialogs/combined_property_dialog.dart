@@ -27,7 +27,6 @@ class _CombinedPropertyDialogState extends State<CombinedPropertyDialog> {
     'long_stay': [
       {'type': 'Bachelor', 'description': 'Monthly rental'},
       {'type': 'Single Room', 'description': 'One bedroom'},
-      {'type': 'Shared Room', 'description': 'Shared accommodation'},
       {'type': 'Apartment', 'description': 'Multi-room apartment'},
       {'type': 'House', 'description': 'Full house rental'},
     ],

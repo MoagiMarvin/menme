@@ -16,6 +16,10 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
   final List<String> _options = ['Long Stay', 'Short Stay', 'Restaurants'];
   String _selectedOption = 'Long Stay'; // Default selection
   
+  // Category filter state
+  String _selectedCategory = '';
+  final List<String> _categories = ['Bachelor', 'Single', 'House', 'Apartment'];
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -173,12 +177,17 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [
-                    CategoryButton(label: "Single"),
-                    CategoryButton(label: "Sharing"),
-                    CategoryButton(label: "House"),
-                    CategoryButton(label: "Apartment"),
-                  ],
+                  children: _categories.map((category) {
+                    return CategoryButton(
+                      label: category,
+                      isSelected: _selectedCategory == category,
+                      onTap: () {
+                        setState(() {
+                          _selectedCategory = _selectedCategory == category ? '' : category;
+                        });
+                      },
+                    );
+                  }).toList(),
                 ),
               ),
               

@@ -16,6 +16,10 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
   final List<String> _options = ['Long Stay', 'Short Stay', 'Restaurants'];
   String _selectedOption = 'Short Stay'; // Default for this screen
   
+  // Category filter state  
+  String _selectedCategory = '';
+  final List<String> _categories = ['Bachelor', 'Lodge', 'Guest House', 'Flat', 'Holiday Home'];
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -173,13 +177,17 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [
-                    CategoryButton(label: "Resort"),
-                    CategoryButton(label: "Hotel"),
-                    CategoryButton(label: "Motel"),
-                    CategoryButton(label: "Cottage"),
-                    CategoryButton(label: "Villa"),
-                  ],
+                  children: _categories.map((category) {
+                    return CategoryButton(
+                      label: category,
+                      isSelected: _selectedCategory == category,
+                      onTap: () {
+                        setState(() {
+                          _selectedCategory = _selectedCategory == category ? '' : category;
+                        });
+                      },
+                    );
+                  }).toList(),
                 ),
               ),
               
