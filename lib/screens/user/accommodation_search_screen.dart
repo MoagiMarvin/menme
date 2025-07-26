@@ -26,46 +26,103 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search bar with dropdown
+              // Beautiful modern search bar with dropdown
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.2),
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
+                      color: const Color(0xFF4F6CAD).withOpacity(0.1),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                      spreadRadius: 0,
                     ),
                   ],
                 ),
                 child: Row(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 15),
-                      child: Icon(Icons.search, color: Colors.grey),
+                    // Search icon with beautiful background
+                    Container(
+                      margin: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4F6CAD).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.search_rounded,
+                        color: Color(0xFF4F6CAD),
+                        size: 24,
+                      ),
                     ),
+                    // Search input field
                     Expanded(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: _getSearchHint(),
-                          border: InputBorder.none,
-                          hintStyle: const TextStyle(color: Colors.grey),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: TextField(
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF2D3142),
+                          ),
+                          decoration: InputDecoration(
+                            hintText: _getSearchHint(),
+                            border: InputBorder.none,
+                            hintStyle: TextStyle(
+                              color: Colors.grey[500],
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                    // Dropdown menu
+                    // Modern dropdown with better styling
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      margin: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4F6CAD),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF4F6CAD).withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
                       child: DropdownButton<String>(
                         value: _selectedOption,
-                        icon: const Icon(Icons.arrow_drop_down),
-                        iconSize: 24,
-                        elevation: 16,
-                        style: TextStyle(color: Colors.grey[800], fontSize: 14),
-                        underline: Container(
-                          height: 0,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Colors.white,
+                          size: 20,
                         ),
+                        elevation: 0,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        selectedItemBuilder: (BuildContext context) {
+                          return _options.map<Widget>((String value) {
+                            return Center(
+                              child: Text(
+                                value,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            );
+                          }).toList();
+                        },
+                        underline: const SizedBox.shrink(),
+                        dropdownColor: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
                         onChanged: (String? newValue) {
                           setState(() {
                             _selectedOption = newValue!;
@@ -91,7 +148,17 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
                         items: _options.map<DropdownMenuItem<String>>((String value) {
                           return DropdownMenuItem<String>(
                             value: value,
-                            child: Text(value),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              child: Text(
+                                value,
+                                style: const TextStyle(
+                                  color: Color(0xFF4F6CAD),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           );
                         }).toList(),
                       ),
