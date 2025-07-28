@@ -20,6 +20,80 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
   String _selectedCategory = '';
   final List<String> _categories = ['Bachelor', 'Single', 'House', 'Apartment'];
   
+  // Sample accommodation data with types for filtering
+  final List<Map<String, dynamic>> _allAccommodations = [
+    {
+      'title': 'Modern Bachelor Pad',
+      'type': 'Bachelor',
+      'rating': 4.2,
+      'location': 'Polokwane Central',
+      'availability': 'Available Immediately',
+      'availableCount': 6,
+      'price': 'R2,500/month',
+      'imageUrl': 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267',
+    },
+    {
+      'title': 'Cozy Bachelor Room',
+      'type': 'Bachelor',
+      'rating': 4.0,
+      'location': 'University Area',
+      'availability': 'Available from August',
+      'availableCount': 3,
+      'price': 'R2,000/month',
+      'imageUrl': 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2',
+    },
+    {
+      'title': 'Single Room Near Campus',
+      'type': 'Single',
+      'rating': 4.3,
+      'location': 'Bendor',
+      'availability': 'Available Immediately',
+      'availableCount': 1,
+      'price': 'R1,800/month',
+      'imageUrl': 'https://images.unsplash.com/photo-1568605114967-8130f3a36994',
+    },
+    {
+      'title': 'Luxury Single Room',
+      'type': 'Single',
+      'rating': 4.7,
+      'location': 'Ivy Park',
+      'availability': 'Available from July',
+      'availableCount': 2,
+      'price': 'R2,200/month',
+      'imageUrl': 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85',
+    },
+    {
+      'title': 'Spacious Family House',
+      'type': 'House',
+      'rating': 4.8,
+      'location': 'Florapark',
+      'availability': 'Available from September',
+      'availableCount': 8,
+      'price': 'R8,500/month',
+      'imageUrl': 'https://images.unsplash.com/photo-1570129477492-45c003edd2be',
+    },
+    {
+      'title': 'Modern 2-Bedroom Apartment',
+      'type': 'Apartment',
+      'rating': 4.5,
+      'location': 'CBD',
+      'availability': 'Available Immediately',
+      'availableCount': 4,
+      'price': 'R5,200/month',
+      'imageUrl': 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00',
+    },
+  ];
+  
+  // Filtered accommodations based on selected category
+  List<Map<String, dynamic>> get _filteredAccommodations {
+    if (_selectedCategory.isEmpty) {
+      return _allAccommodations;
+    }
+    return _allAccommodations.where((accommodation) => 
+      accommodation['type'] == _selectedCategory
+    ).toList();
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -193,38 +267,55 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
               
               const SizedBox(height: 20),
               
-              // Accommodation listings
+              // Accommodation listings - now with real filtering!
               Expanded(
-                child: ListView(
-                  children: const [
-                    AccommodationCard(
-                      title: "Modern Studio Apartment",
-                      rating: 4.5,
-                      location: "Downtown",
-                      availability: "Available Immediately",
-                      price: "\$1200/month",
-                      imageUrl: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267",
+                child: _filteredAccommodations.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.search_off,
+                            size: 64,
+                            color: Colors.grey[400],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'No ${_selectedCategory.toLowerCase()} accommodations found',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.grey[600],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Try selecting a different category',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[500],
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: _filteredAccommodations.length,
+                      itemBuilder: (context, index) {
+                        final accommodation = _filteredAccommodations[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 15),
+                          child: AccommodationCard(
+                            title: accommodation['title'],
+                            rating: accommodation['rating'].toDouble(),
+                            location: accommodation['location'],
+                            availableCount: accommodation['availableCount'],
+                            price: accommodation['price'],
+                            imageUrl: accommodation['imageUrl'],
+                          ),
+                        );
+                      },
                     ),
-                    SizedBox(height: 15),
-                    AccommodationCard(
-                      title: "Luxury Apartment with View",
-                      rating: 4.8,
-                      location: "City Center",
-                      availability: "Available from June 1",
-                      price: "\$1800/month",
-                      imageUrl: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2",
-                    ),
-                    SizedBox(height: 15),
-                    AccommodationCard(
-                      title: "Cozy 2-Bedroom House",
-                      rating: 4.3,
-                      location: "Suburban Area",
-                      availability: "Available from July 15",
-                      price: "\$1500/month",
-                      imageUrl: "https://images.unsplash.com/photo-1568605114967-8130f3a36994",
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
