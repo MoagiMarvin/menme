@@ -312,6 +312,7 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
                             availableCount: accommodation['availableCount'],
                             price: accommodation['price'],
                             imageUrl: accommodation['imageUrl'],
+                            isLongStay: true,
                           ),
                         );
                       },

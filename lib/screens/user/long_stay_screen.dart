@@ -89,6 +89,7 @@ class _LongStayScreenState extends State<LongStayScreen> {
                     availableCount: 3,
                     price: "\$1200/month",
                     imageUrl: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267",
+                    isLongStay: true,
                   ),
                   SizedBox(height: 15),
                   AccommodationCard(
@@ -98,6 +99,7 @@ class _LongStayScreenState extends State<LongStayScreen> {
                     availableCount: 7,
                     price: "\$1800/month",
                     imageUrl: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2",
+                    isLongStay: true,
                   ),
                   SizedBox(height: 15),
                   AccommodationCard(
@@ -107,6 +109,7 @@ class _LongStayScreenState extends State<LongStayScreen> {
                     availableCount: 1,
                     price: "\$1500/month",
                     imageUrl: "https://images.unsplash.com/photo-1568605114967-8130f3a36994",
+                    isLongStay: true,
                   ),
                 ],
               ),

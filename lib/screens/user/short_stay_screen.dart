@@ -204,6 +204,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                       availableCount: 5,
                       price: "\$150/night",
                       imageUrl: "https://images.unsplash.com/photo-1566073771259-6a8506099945",
+                      isLongStay: false,
                     ),
                     SizedBox(height: 15),
                     AccommodationCard(
@@ -213,6 +214,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                       availableCount: 2,
                       price: "\$200/night",
                       imageUrl: "https://images.unsplash.com/photo-1613490493576-7fde63acd811",
+                      isLongStay: false,
                     ),
                     SizedBox(height: 15),
                     AccommodationCard(
@@ -222,6 +224,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                       availableCount: 1,
                       price: "\$180/night",
                       imageUrl: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461",
+                      isLongStay: false,
                     ),
                   ],
                 ),
