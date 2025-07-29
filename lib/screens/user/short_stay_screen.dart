@@ -37,7 +37,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4F6CAD).withOpacity(0.1),
+                      color: Colors.grey.withOpacity(0.1),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
                       spreadRadius: 0,
@@ -51,12 +51,12 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                       margin: const EdgeInsets.all(8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4F6CAD).withOpacity(0.1),
+                        color: Colors.grey.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
                         Icons.search_rounded,
-                        color: Color(0xFF4F6CAD),
+                        color: Colors.grey,
                         size: 24,
                       ),
                     ),
@@ -87,11 +87,11 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                       margin: const EdgeInsets.all(8),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4F6CAD),
+                        color: Colors.grey[800],
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF4F6CAD).withOpacity(0.3),
+                            color: Colors.grey.withOpacity(0.2),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
@@ -157,7 +157,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                               child: Text(
                                 value,
                                 style: const TextStyle(
-                                  color: Color(0xFF4F6CAD),
+                                  color: Colors.black87,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -234,7 +234,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
         ),
       ),
       bottomNavigationBar: BottomNavigationBar(
-        selectedItemColor: Colors.blue,
+        selectedItemColor: Colors.grey[800]!,
         unselectedItemColor: Colors.grey,
         showUnselectedLabels: true,
         items: const [

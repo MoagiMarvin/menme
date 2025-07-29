@@ -25,9 +25,26 @@ class RoomForm extends StatefulWidget {
 class _RoomFormState extends State<RoomForm> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController titleController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
   final TextEditingController priceController = TextEditingController();
   final TextEditingController quantityController = TextEditingController();
   final TextEditingController availableController = TextEditingController();
+  // Common house rules
+  final List<Map<String, dynamic>> commonRules = [
+    {'rule': 'No smoking indoors', 'selected': false},
+    {'rule': 'No pets allowed', 'selected': false},
+    {'rule': 'Quiet hours: 10PM - 7AM', 'selected': false},
+    {'rule': 'No visitors after 10PM', 'selected': false},
+    {'rule': 'Keep common areas clean', 'selected': false},
+    {'rule': 'Report damages immediately', 'selected': false},
+    {'rule': 'No parties/loud music', 'selected': false},
+    {'rule': 'Remove shoes indoors', 'selected': false},
+    {'rule': 'No overnight guests', 'selected': false},
+    {'rule': 'Kitchen cleaning required', 'selected': false},
+  ];
+  
+  List<String> customRules = [];
+  final TextEditingController customRuleController = TextEditingController();
   
   List<dynamic> selectedImages = [];
   final int maxImages = 8;
@@ -58,9 +75,24 @@ class _RoomFormState extends State<RoomForm> {
     if (widget.initialData != null) {
       final data = widget.initialData!;
       titleController.text = data['title'] ?? '';
+      descriptionController.text = data['description'] ?? '';
       priceController.text = data['price'] ?? '';
       quantityController.text = data['quantity']?.toString() ?? '';
       availableController.text = data['available']?.toString() ?? '';
+      
+      if (data['rules'] != null && data['rules'] is List) {
+        final selectedRulesList = data['rules'] as List;
+        for (var rule in commonRules) {
+          if (selectedRulesList.contains(rule['rule'])) {
+            rule['selected'] = true;
+          }
+        }
+        // Load custom rules
+        customRules = selectedRulesList
+            .where((rule) => !commonRules.any((common) => common['rule'] == rule))
+            .cast<String>()
+            .toList();
+      }
       
       if (data['images'] != null && data['images'] is List) {
         selectedImages = List<dynamic>.from(data['images']);
@@ -84,12 +116,29 @@ class _RoomFormState extends State<RoomForm> {
   @override
   void dispose() {
     titleController.dispose();
+    descriptionController.dispose();
     priceController.dispose();
     quantityController.dispose();
     availableController.dispose();
+    customRuleController.dispose();
     super.dispose();
   }
 
+  void addCustomRule() {
+    final rule = customRuleController.text.trim();
+    if (rule.isNotEmpty && !customRules.contains(rule)) {
+      setState(() {
+        customRules.add(rule);
+        customRuleController.clear();
+      });
+    }
+  }
+
+  void removeCustomRule(int index) {
+    setState(() {
+      customRules.removeAt(index);
+    });
+  }
 
   void submitForm() {
     if (formKey.currentState!.validate()) {
@@ -117,6 +166,7 @@ class _RoomFormState extends State<RoomForm> {
         return;
       }
       
+      
       // Get selected amenities
       List<String> selectedAmenitiesList = roomAmenities
           .where((amenity) => amenity['selected'] as bool)
@@ -125,11 +175,18 @@ class _RoomFormState extends State<RoomForm> {
       
       final Map<String, dynamic> formData = {
         'title': titleController.text,
+        'description': descriptionController.text,
         'price': priceController.text,
         'quantity': quantity,
         'available': available,
         'amenities': selectedAmenitiesList,
         'images': selectedImages,
+        'rules': [
+          ...commonRules
+              .where((rule) => rule['selected'] as bool)
+              .map((rule) => rule['rule'] as String),
+          ...customRules,
+        ],
         'propertyType': widget.propertyType,
         'compoundId': widget.compoundId,
         'venueType': 'room',
@@ -179,6 +236,25 @@ class _RoomFormState extends State<RoomForm> {
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter a room name';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: descriptionController,
+                      decoration: InputDecoration(
+                        labelText: 'Room Description',
+                        prefixIcon: const Icon(Icons.description),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        hintText: 'Describe the room features, size, furnishing, etc.',
+                      ),
+                      maxLines: 3,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a room description';
                         }
                         return null;
                       },
@@ -339,6 +415,94 @@ class _RoomFormState extends State<RoomForm> {
                         );
                       }).toList(),
                     ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Rules Card
+            Card(
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Rules',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Common rules as filter chips
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: commonRules.map((rule) {
+                        final selected = rule['selected'] as bool;
+                        return FilterChip(
+                          label: Text(rule['rule']),
+                          selected: selected,
+                          selectedColor: theme.primaryColor.withOpacity(0.2),
+                          checkmarkColor: theme.primaryColor,
+                          onSelected: (isSelected) {
+                            setState(() {
+                              rule['selected'] = isSelected;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    // Add custom rule section
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: customRuleController,
+                            decoration: InputDecoration(
+                              hintText: 'Add custom rule',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              isDense: true,
+                            ),
+                            onSubmitted: (_) => addCustomRule(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          onPressed: addCustomRule,
+                          icon: Icon(
+                            Icons.add_circle,
+                            color: theme.primaryColor,
+                          ),
+                          tooltip: 'Add Rule',
+                        ),
+                      ],
+                    ),
+                    // Display custom rules as chips
+                    if (customRules.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: customRules.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final rule = entry.value;
+                          return Chip(
+                            label: Text(rule),
+                            deleteIcon: const Icon(Icons.close, size: 18),
+                            onDeleted: () => removeCustomRule(index),
+                            backgroundColor: Colors.grey[100],
+                          );
+                        }).toList(),
+                      ),
+                    ],
                   ],
                 ),
               ),

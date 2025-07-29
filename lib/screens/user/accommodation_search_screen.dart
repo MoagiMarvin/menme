@@ -3,6 +3,8 @@ import 'short_stay_screen.dart';
 import 'restaurant_list_screen.dart';
 import '../../widgets/category_button.dart';
 import '../../widgets/accommodation_card.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/theme_switcher.dart';
 
 class AccommodationSearchScreen extends StatefulWidget {
   const AccommodationSearchScreen({super.key});
@@ -97,7 +99,7 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: AppTheme.backgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -107,11 +109,11 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
               // Beautiful modern search bar with dropdown
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.cardBackground,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4F6CAD).withOpacity(0.1),
+                      color: Colors.grey.withOpacity(0.1),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
                       spreadRadius: 0,
@@ -125,12 +127,12 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
                       margin: const EdgeInsets.all(8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4F6CAD).withOpacity(0.1),
+                        color: AppTheme.primaryLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.search_rounded,
-                        color: Color(0xFF4F6CAD),
+                        color: AppTheme.primaryColor,
                         size: 24,
                       ),
                     ),
@@ -139,10 +141,10 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: TextField(
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF2D3142),
+                            color: AppTheme.textPrimary,
                           ),
                           decoration: InputDecoration(
                             hintText: _getSearchHint(),
@@ -161,11 +163,11 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
                       margin: const EdgeInsets.all(8),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4F6CAD),
+                        color: AppTheme.primaryColor,
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF4F6CAD).withOpacity(0.3),
+                            color: Colors.grey.withOpacity(0.2),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
@@ -231,7 +233,7 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
                               child: Text(
                                 value,
                                 style: const TextStyle(
-                                  color: Color(0xFF4F6CAD),
+                                  color: Colors.black87,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -322,8 +324,26 @@ class _AccommodationSearchScreenState extends State<AccommodationSearchScreen> {
           ),
         ),
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            backgroundColor: Colors.transparent,
+            builder: (context) => ThemeSwitcher(
+              onThemeChanged: () {
+                setState(() {}); // Refresh UI with new theme
+              },
+            ),
+          );
+        },
+        backgroundColor: AppTheme.primaryColor,
+        child: const Icon(
+          Icons.palette,
+          color: Colors.white,
+        ),
+      ),
       bottomNavigationBar: BottomNavigationBar(
-        selectedItemColor: Colors.blue,
+        selectedItemColor: AppTheme.primaryColor,
         unselectedItemColor: Colors.grey,
         showUnselectedLabels: true,
         items: const [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class CategoryButton extends StatefulWidget {
   final String label;
@@ -52,20 +53,17 @@ class _CategoryButtonState extends State<CategoryButton> {
           width: 90,
           height: 80,
           decoration: BoxDecoration(
-            color: widget.isSelected ? const Color(0xFF4F6CAD) : Colors.white,
+            color: widget.isSelected ? AppTheme.primaryColor : AppTheme.cardBackground,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: widget.isSelected ? const Color(0xFF4F6CAD) : Colors.grey[300]!,
-              width: widget.isSelected ? 2 : 1,
+              color: widget.isSelected ? AppTheme.primaryColor : Colors.grey[300]!,
+              width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: widget.isSelected 
-                  ? const Color(0xFF4F6CAD).withOpacity(0.3)
-                  : Colors.grey.withOpacity(0.15),
-                blurRadius: widget.isSelected ? 12 : 6,
-                offset: const Offset(0, 4),
-                spreadRadius: widget.isSelected ? 1 : 0,
+                color: Colors.grey.withOpacity(0.1),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -76,14 +74,14 @@ class _CategoryButtonState extends State<CategoryButton> {
                 _getIconForCategory(widget.label),
                 color: widget.isSelected 
                   ? Colors.white 
-                  : const Color(0xFF4F6CAD),
+                  : AppTheme.iconColor,
                 size: 28,
               ),
               const SizedBox(height: 6),
               Text(
                 widget.label,
                 style: TextStyle(
-                  color: widget.isSelected ? Colors.white : Colors.grey[700],
+                  color: widget.isSelected ? Colors.white : AppTheme.textSecondary,
                   fontWeight: widget.isSelected ? FontWeight.w600 : FontWeight.w500,
                   fontSize: 12,
                 ),

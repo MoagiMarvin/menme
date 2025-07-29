@@ -16,8 +16,9 @@ class _LongStayScreenState extends State<LongStayScreen> {
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
         title: const Text('Long Stay Accommodations'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black87,
+        elevation: 1,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),

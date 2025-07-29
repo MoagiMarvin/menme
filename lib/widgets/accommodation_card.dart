@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../screens/user/accommodation_details_page.dart';
+import '../theme/app_theme.dart';
 
 class AccommodationCard extends StatelessWidget {
   final String title;
@@ -53,7 +54,7 @@ class AccommodationCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardBackground,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -151,10 +152,10 @@ class AccommodationCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF2D3142),
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                     ),
@@ -205,17 +206,17 @@ class AccommodationCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
-                            color: Colors.grey[600],
+                            color: AppTheme.textSecondary,
                           ),
                         ),
                       ],
                     ),
                     Text(
                       price,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF4F6CAD),
+                        color: AppTheme.priceColor,
                       ),
                     ),
                   ],
