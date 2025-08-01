@@ -108,71 +108,181 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Title
-                      Text(
-                        widget.title,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D3142),
-                        ),
-                      ),
-                      
-                      const SizedBox(height: 12),
-                      
-                      // Location
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.grey.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(Icons.location_on, color: Color(0xFF4F6CAD), size: 18),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            widget.location,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF4F6CAD),
-                            ),
-                          ),
-                        ],
-                      ),
-                      
-                      const SizedBox(height: 16),
-                      
-                      // Price and availability
+                      // Title and Price Row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            widget.price,
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF4F6CAD),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.title,
+                                  style: const TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF1A1A1A),
+                                    letterSpacing: -0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF4F6CAD).withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(
+                                        Icons.location_on_rounded,
+                                        color: Color(0xFF4F6CAD),
+                                        size: 16,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      widget.location,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xFF666666),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF4F6CAD).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              widget.availability,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFF4F6CAD),
+                          const SizedBox(width: 16),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                widget.price,
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF4F6CAD),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 4),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  widget.availability,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.green,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
+                      ),
+                      
+                      const SizedBox(height: 24),
+                      
+                      // Landlord Info and Actions
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[50],
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.grey[200]!),
+                        ),
+                        child: Row(
+                          children: [
+                            // Clickable Landlord Profile Picture
+                            GestureDetector(
+                              onTap: () {
+                                // Navigate to landlord profile
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Opening landlord profile...'),
+                                    duration: Duration(seconds: 1),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                width: 60,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF4F6CAD),
+                                  borderRadius: BorderRadius.circular(30),
+                                  image: const DecorationImage(
+                                    image: NetworkImage('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face'),
+                                    fit: BoxFit.cover,
+                                  ),
+                                  border: Border.all(
+                                    color: const Color(0xFF4F6CAD),
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Hosted by John Smith',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF1A1A1A),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Joined in 2020 • Superhost',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Messaging Button
+                            GestureDetector(
+                              onTap: () {
+                                // Open messaging
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Opening chat with landlord...'),
+                                    duration: Duration(seconds: 1),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                width: 60,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(
+                                    color: Colors.green,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.chat_bubble_rounded,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -188,18 +298,20 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
                       const Text(
                         'About this place',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D3142),
+                          color: Color(0xFF1A1A1A),
+                          letterSpacing: -0.3,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       Text(
-                        'This beautiful ${widget.title.toLowerCase()} offers a perfect blend of comfort and style. Located in the heart of ${widget.location}, it provides easy access to all major attractions, restaurants, and shopping centers.\n\nThe apartment features modern furnishings, high ceilings, and plenty of natural light. The open floor plan creates a spacious feel, making it perfect for both relaxation and entertaining guests.\n\nThe fully equipped kitchen includes stainless steel appliances, granite countertops, and all necessary cookware. The living area has a comfortable sofa, smart TV, and high-speed internet access.',
+                        'Welcome to this stunning property in ${widget.location}! This beautifully designed space offers the perfect combination of modern comfort and convenience.\n\n✨ Highlights:\n• Fully furnished with contemporary decor\n• High-speed WiFi throughout\n• Prime location with easy access to transport\n• Professional cleaning between stays\n• 24/7 support available\n\nWhether you\'re here for business or leisure, you\'ll find everything you need for a comfortable stay. The space is thoughtfully designed with your comfort in mind.',
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.grey[700],
-                          height: 1.5,
+                          height: 1.6,
+                          letterSpacing: 0.1,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -208,37 +320,65 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
                       const Text(
                         'House Rules',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D3142),
+                          color: Color(0xFF1A1A1A),
+                          letterSpacing: -0.3,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      const RuleItem(icon: Icons.smoke_free, text: 'No smoking'),
-                      const RuleItem(icon: Icons.pets, text: 'Pets allowed (with restrictions)'),
-                      const RuleItem(icon: Icons.celebration, text: 'No parties or events'),
-                      const RuleItem(icon: Icons.access_time, text: 'Check-in: After 3:00 PM'),
-                      const RuleItem(icon: Icons.access_time, text: 'Check-out: Before 11:00 AM'),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.blue[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.blue[100]!),
+                        ),
+                        child: const Column(
+                          children: [
+                            RuleItem(icon: Icons.smoke_free_rounded, text: 'Smoke-free property'),
+                            RuleItem(icon: Icons.pets_rounded, text: 'Pet-friendly (contact host first)'),
+                            RuleItem(icon: Icons.volume_off_rounded, text: 'Quiet hours: 10 PM - 8 AM'),
+                            RuleItem(icon: Icons.login_rounded, text: 'Check-in: 3:00 PM onwards'),
+                            RuleItem(icon: Icons.logout_rounded, text: 'Check-out: Before 11:00 AM'),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 32),
                       
                       // What this place offers Section (merged with amenities)
                       const Text(
                         'What this place offers',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D3142),
+                          color: Color(0xFF1A1A1A),
+                          letterSpacing: -0.3,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const FeatureItem(icon: Icons.wifi, text: 'Free high-speed WiFi'),
-                      const FeatureItem(icon: Icons.tv, text: '55" Smart TV with Netflix'),
-                      const FeatureItem(icon: Icons.ac_unit, text: 'Air conditioning'),
-                      const FeatureItem(icon: Icons.local_laundry_service, text: 'Washer and dryer'),
-                      const FeatureItem(icon: Icons.kitchen, text: 'Fully equipped kitchen'),
-                      const FeatureItem(icon: Icons.bathtub, text: 'Bathtub and shower'),
-                      const FeatureItem(icon: Icons.local_parking, text: 'Free parking on premises'),
-                      const FeatureItem(icon: Icons.security, text: '24/7 security'),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey[200]!),
+                        ),
+                        child: const Column(
+                          children: [
+                            FeatureItem(icon: Icons.wifi_rounded, text: 'High-speed WiFi (100+ Mbps)'),
+                            FeatureItem(icon: Icons.tv_rounded, text: 'Smart TV with streaming services'),
+                            FeatureItem(icon: Icons.ac_unit_rounded, text: 'Climate control & heating'),
+                            FeatureItem(icon: Icons.local_laundry_service_rounded, text: 'In-unit washer & dryer'),
+                            FeatureItem(icon: Icons.kitchen_rounded, text: 'Fully equipped modern kitchen'),
+                            FeatureItem(icon: Icons.bathtub_rounded, text: 'Private bathroom with hot water'),
+                            FeatureItem(icon: Icons.local_parking_rounded, text: 'Free dedicated parking space'),
+                            FeatureItem(icon: Icons.security_rounded, text: '24/7 security & keyless entry'),
+                            FeatureItem(icon: Icons.cleaning_services_rounded, text: 'Weekly cleaning service'),
+                            FeatureItem(icon: Icons.elevator_rounded, text: 'Elevator access (no stairs)'),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 100), // Extra space for bottom navigation
                     ],
                   ),
@@ -249,65 +389,137 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
         ],
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.2),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 20,
+              offset: const Offset(0, -10),
             ),
           ],
         ),
-        child: ElevatedButton(
-          onPressed: () {
-            // Show booking confirmation dialog
-            showDialog(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: const Text('Confirm Booking'),
-                content: Text('Would you like to book ${widget.title} for ${widget.price}?'),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Booking confirmed! Check your email for details.'),
-                          backgroundColor: Color(0xFF4F6CAD),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4F6CAD),
-                    ),
-                    child: const Text('Confirm'),
-                  ),
-                ],
+        child: SafeArea(
+          child: Row(
+            children: [
+              // Save to favorites button
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey[300]!),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.favorite_border_rounded,
+                  color: Color(0xFF4F6CAD),
+                  size: 24,
+                ),
               ),
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF4F6CAD),
-            foregroundColor: Colors.white,
-            elevation: 8,
-            shadowColor: const Color(0xFF4F6CAD).withOpacity(0.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 16),
-          ),
-          child: const Text(
-            'Book Now',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
+              const SizedBox(width: 16),
+              // Book now button
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    // Show modern booking confirmation
+                    showModalBottomSheet(
+                      context: context,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(20),
+                            topRight: Radius.circular(20),
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[300],
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            const Text(
+                              'Confirm your booking',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              '${widget.title} • ${widget.price}',
+                              style: const TextStyle(fontSize: 16),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 24),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    child: const Text('Cancel'),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('🎉 Booking confirmed! Check your email for details.'),
+                                          backgroundColor: Colors.green,
+                                        ),
+                                      );
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF4F6CAD),
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(vertical: 16),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'Confirm Booking',
+                                      style: TextStyle(fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF4F6CAD),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                  ),
+                  child: const Text(
+                    'Book Now',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
