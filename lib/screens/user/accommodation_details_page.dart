@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../widgets/feature_grid.dart';
 import '../../widgets/feature_item.dart';
-import '../../widgets/review_item.dart';
 import '../../widgets/rule_item.dart';
 
 class AccommodationDetailsPage extends StatefulWidget {
@@ -26,20 +24,7 @@ class AccommodationDetailsPage extends StatefulWidget {
   State<AccommodationDetailsPage> createState() => _AccommodationDetailsPageState();
 }
 
-class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-  }
-  
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
+class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
@@ -123,42 +108,14 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> wit
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Title and rating
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              widget.title,
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF2D3142),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.amber.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.star, color: Colors.amber, size: 20),
-                                const SizedBox(width: 4),
-                                Text(
-                                  widget.rating.toString(),
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.amber,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      // Title
+                      Text(
+                        widget.title,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2D3142),
+                        ),
                       ),
                       
                       const SizedBox(height: 12),
@@ -221,185 +178,68 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> wit
                   ),
                 ),
                 
-                // Tab bar
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    labelColor: const Color(0xFF4F6CAD),
-                    unselectedLabelColor: Colors.grey,
-                    indicatorColor: const Color(0xFF4F6CAD),
-                    indicatorWeight: 3,
-                    tabs: const [
-                      Tab(text: 'Description'),
-                      Tab(text: 'Features'),
-                      Tab(text: 'Reviews'),
-                    ],
-                  ),
-                ),
-                
-                // Tab content
-                SizedBox(
-                  height: 500, // Fixed height for tab content
-                  child: TabBarView(
-                    controller: _tabController,
+                // Content sections - all in one scrollable view
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Description tab
-                      SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'About this place',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF2D3142),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'This beautiful ${widget.title.toLowerCase()} offers a perfect blend of comfort and style. Located in the heart of ${widget.location}, it provides easy access to all major attractions, restaurants, and shopping centers.\n\nThe apartment features modern furnishings, high ceilings, and plenty of natural light. The open floor plan creates a spacious feel, making it perfect for both relaxation and entertaining guests.\n\nThe fully equipped kitchen includes stainless steel appliances, granite countertops, and all necessary cookware. The living area has a comfortable sofa, smart TV, and high-speed internet access.',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.grey[700],
-                                height: 1.5,
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            const Text(
-                              'House Rules',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF2D3142),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            const RuleItem(icon: Icons.smoke_free, text: 'No smoking'),
-                            const RuleItem(icon: Icons.pets, text: 'Pets allowed (with restrictions)'),
-                            const RuleItem(icon: Icons.celebration, text: 'No parties or events'),
-                            const RuleItem(icon: Icons.access_time, text: 'Check-in: After 3:00 PM'),
-                            const RuleItem(icon: Icons.access_time, text: 'Check-out: Before 11:00 AM'),
-                          ],
+                      // Description Section
+                      const Text(
+                        'About this place',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2D3142),
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'This beautiful ${widget.title.toLowerCase()} offers a perfect blend of comfort and style. Located in the heart of ${widget.location}, it provides easy access to all major attractions, restaurants, and shopping centers.\n\nThe apartment features modern furnishings, high ceilings, and plenty of natural light. The open floor plan creates a spacious feel, making it perfect for both relaxation and entertaining guests.\n\nThe fully equipped kitchen includes stainless steel appliances, granite countertops, and all necessary cookware. The living area has a comfortable sofa, smart TV, and high-speed internet access.',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey[700],
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                       
-                      // Features tab
-                      SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Amenities',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF2D3142),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            const FeatureGrid(),
-                            const SizedBox(height: 24),
-                            const Text(
-                              'What this place offers',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF2D3142),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            const FeatureItem(icon: Icons.wifi, text: 'Free high-speed WiFi'),
-                            const FeatureItem(icon: Icons.tv, text: '55" Smart TV with Netflix'),
-                            const FeatureItem(icon: Icons.ac_unit, text: 'Air conditioning'),
-                            const FeatureItem(icon: Icons.local_laundry_service, text: 'Washer and dryer'),
-                            const FeatureItem(icon: Icons.kitchen, text: 'Fully equipped kitchen'),
-                            const FeatureItem(icon: Icons.bathtub, text: 'Bathtub and shower'),
-                            const FeatureItem(icon: Icons.local_parking, text: 'Free parking on premises'),
-                            const FeatureItem(icon: Icons.security, text: '24/7 security'),
-                          ],
+                      // House Rules Section
+                      const Text(
+                        'House Rules',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2D3142),
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      const RuleItem(icon: Icons.smoke_free, text: 'No smoking'),
+                      const RuleItem(icon: Icons.pets, text: 'Pets allowed (with restrictions)'),
+                      const RuleItem(icon: Icons.celebration, text: 'No parties or events'),
+                      const RuleItem(icon: Icons.access_time, text: 'Check-in: After 3:00 PM'),
+                      const RuleItem(icon: Icons.access_time, text: 'Check-out: Before 11:00 AM'),
+                      const SizedBox(height: 32),
                       
-                      // Reviews tab
-                      SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Text(
-                                  'Reviews',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2D3142),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: Colors.amber.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.star, color: Colors.amber, size: 18),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        '${widget.rating} (42 reviews)',
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.amber,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            const ReviewItem(
-                              name: 'Sarah Johnson',
-                              rating: 4.8,
-                              comment: 'Absolutely loved my stay here! The location is perfect, and the apartment is exactly as pictured. Very clean and comfortable.',
-                              date: 'April 2023',
-                              imageUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330',
-                            ),
-                            const Divider(),
-                            const ReviewItem(
-                              name: 'Michael Chen',
-                              rating: 5.0,
-                              comment: 'One of the best places I\'ve stayed in. The host was very responsive and accommodating. The amenities were top-notch!',
-                              date: 'March 2023',
-                              imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
-                            ),
-                            const Divider(),
-                            const ReviewItem(
-                              name: 'Emma Wilson',
-                              rating: 4.5,
-                              comment: 'Great place in a fantastic location. Very comfortable bed and the kitchen had everything I needed. Would definitely stay again!',
-                              date: 'February 2023',
-                              imageUrl: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80',
-                            ),
-                          ],
+                      // What this place offers Section (merged with amenities)
+                      const Text(
+                        'What this place offers',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2D3142),
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      const FeatureItem(icon: Icons.wifi, text: 'Free high-speed WiFi'),
+                      const FeatureItem(icon: Icons.tv, text: '55" Smart TV with Netflix'),
+                      const FeatureItem(icon: Icons.ac_unit, text: 'Air conditioning'),
+                      const FeatureItem(icon: Icons.local_laundry_service, text: 'Washer and dryer'),
+                      const FeatureItem(icon: Icons.kitchen, text: 'Fully equipped kitchen'),
+                      const FeatureItem(icon: Icons.bathtub, text: 'Bathtub and shower'),
+                      const FeatureItem(icon: Icons.local_parking, text: 'Free parking on premises'),
+                      const FeatureItem(icon: Icons.security, text: '24/7 security'),
+                      const SizedBox(height: 100), // Extra space for bottom navigation
                     ],
                   ),
                 ),

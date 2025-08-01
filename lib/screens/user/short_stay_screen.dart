@@ -199,7 +199,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                   children: const [
                     AccommodationCard(
                       title: "Beachfront Resort",
-                      rating: 4.9,
+                      rating: 0.0,
                       location: "Coastal Area",
                       availableCount: 5,
                       price: "\$150/night",
@@ -209,7 +209,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                     SizedBox(height: 15),
                     AccommodationCard(
                       title: "Mountain View Villa",
-                      rating: 4.7,
+                      rating: 0.0,
                       location: "Highland Resort",
                       availableCount: 2,
                       price: "\$200/night",
@@ -219,7 +219,7 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
                     SizedBox(height: 15),
                     AccommodationCard(
                       title: "Luxury Hotel Suite",
-                      rating: 4.6,
+                      rating: 0.0,
                       location: "City Center",
                       availableCount: 1,
                       price: "\$180/night",

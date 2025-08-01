@@ -10,6 +10,9 @@ class LongStayScreen extends StatefulWidget {
 }
 
 class _LongStayScreenState extends State<LongStayScreen> {
+  // Category filter state  
+  String _selectedCategory = '';
+  final List<String> _categories = ['Single', 'Sharing', 'Bachelor', 'Apartment', 'House'];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,13 +70,17 @@ class _LongStayScreenState extends State<LongStayScreen> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: [
-                  CategoryButton(label: "Single"),
-                  CategoryButton(label: "Sharing"),
-                  CategoryButton(label: "Bachelor"),
-                  CategoryButton(label: "Apartment"),
-                  CategoryButton(label: "House"),
-                ],
+                children: _categories.map((category) {
+                  return CategoryButton(
+                    label: category,
+                    isSelected: _selectedCategory == category,
+                    onTap: () {
+                      setState(() {
+                        _selectedCategory = _selectedCategory == category ? '' : category;
+                      });
+                    },
+                  );
+                }).toList(),
               ),
             ),
             
@@ -85,7 +92,7 @@ class _LongStayScreenState extends State<LongStayScreen> {
                 children: const [
                   AccommodationCard(
                     title: "Modern Studio Apartment",
-                    rating: 4.5,
+                    rating: 0.0,
                     location: "Downtown",
                     availableCount: 3,
                     price: "\$1200/month",
@@ -95,7 +102,7 @@ class _LongStayScreenState extends State<LongStayScreen> {
                   SizedBox(height: 15),
                   AccommodationCard(
                     title: "Luxury Apartment with View",
-                    rating: 4.8,
+                    rating: 0.0,
                     location: "City Center",
                     availableCount: 7,
                     price: "\$1800/month",
@@ -105,7 +112,7 @@ class _LongStayScreenState extends State<LongStayScreen> {
                   SizedBox(height: 15),
                   AccommodationCard(
                     title: "Cozy 2-Bedroom House",
-                    rating: 4.3,
+                    rating: 0.0,
                     location: "Suburban Area",
                     availableCount: 1,
                     price: "\$1500/month",
