@@ -20,6 +20,82 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
   String _selectedCategory = '';
   final List<String> _categories = ['Bachelor', 'Lodge', 'Guest House', 'Flat', 'Holiday Home'];
   
+  // Mock data for properties
+  final List<Map<String, dynamic>> _allProperties = [
+    {
+      'title': 'Beachfront Resort',
+      'category': 'Lodge',
+      'location': 'Durban Coast',
+      'availableCount': 5,
+      'price': 'R2,850/night',
+      'imageUrl': 'https://images.unsplash.com/photo-1566073771259-6a8506099945',
+    },
+    {
+      'title': 'Mountain View Villa',
+      'category': 'Holiday Home',
+      'location': 'Drakensberg',
+      'availableCount': 2,
+      'price': 'R3,200/night',
+      'imageUrl': 'https://images.unsplash.com/photo-1613490493576-7fde63acd811',
+    },
+    {
+      'title': 'Luxury Hotel Suite',
+      'category': 'Flat',
+      'location': 'Cape Town CBD',
+      'availableCount': 1,
+      'price': 'R2,950/night',
+      'imageUrl': 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461',
+    },
+    {
+      'title': 'Cozy Bachelor Pad',
+      'category': 'Bachelor',
+      'location': 'Johannesburg',
+      'availableCount': 3,
+      'price': 'R1,850/night',
+      'imageUrl': 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267',
+    },
+    {
+      'title': 'Elegant Guest House',
+      'category': 'Guest House',
+      'location': 'Stellenbosch',
+      'availableCount': 4,
+      'price': 'R2,450/night',
+      'imageUrl': 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2',
+    },
+    {
+      'title': 'Modern City Flat',
+      'category': 'Flat',
+      'location': 'Sandton',
+      'availableCount': 2,
+      'price': 'R3,100/night',
+      'imageUrl': 'https://images.unsplash.com/photo-1568605114967-8130f3a36994',
+    },
+    {
+      'title': 'Safari Lodge',
+      'category': 'Lodge',
+      'location': 'Kruger Park',
+      'availableCount': 6,
+      'price': 'R4,200/night',
+      'imageUrl': 'https://images.unsplash.com/photo-1564501049412-61c2a3083791',
+    },
+    {
+      'title': 'Wine Estate Cottage',
+      'category': 'Holiday Home',
+      'location': 'Franschhoek',
+      'availableCount': 1,
+      'price': 'R3,750/night',
+      'imageUrl': 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000',
+    },
+  ];
+  
+  // Get filtered properties based on selected category
+  List<Map<String, dynamic>> get _filteredProperties {
+    if (_selectedCategory.isEmpty) {
+      return _allProperties;
+    }
+    return _allProperties.where((property) => property['category'] == _selectedCategory).toList();
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -195,39 +271,53 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
               
               // Accommodation listings
               Expanded(
-                child: ListView(
-                  children: const [
-                    AccommodationCard(
-                      title: "Beachfront Resort",
-                      rating: 0.0,
-                      location: "Coastal Area",
-                      availableCount: 5,
-                      price: "\$150/night",
-                      imageUrl: "https://images.unsplash.com/photo-1566073771259-6a8506099945",
-                      isLongStay: false,
-                    ),
-                    SizedBox(height: 15),
-                    AccommodationCard(
-                      title: "Mountain View Villa",
-                      rating: 0.0,
-                      location: "Highland Resort",
-                      availableCount: 2,
-                      price: "\$200/night",
-                      imageUrl: "https://images.unsplash.com/photo-1613490493576-7fde63acd811",
-                      isLongStay: false,
-                    ),
-                    SizedBox(height: 15),
-                    AccommodationCard(
-                      title: "Luxury Hotel Suite",
-                      rating: 0.0,
-                      location: "City Center",
-                      availableCount: 1,
-                      price: "\$180/night",
-                      imageUrl: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461",
-                      isLongStay: false,
-                    ),
-                  ],
-                ),
+                child: _filteredProperties.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: 64,
+                              color: Colors.grey[400],
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'No properties found',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Try selecting a different category',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey[500],
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        itemCount: _filteredProperties.length,
+                        separatorBuilder: (context, index) => const SizedBox(height: 15),
+                        itemBuilder: (context, index) {
+                          final property = _filteredProperties[index];
+                          return AccommodationCard(
+                            title: property['title'],
+                            rating: 0.0,
+                            location: property['location'],
+                            availableCount: property['availableCount'],
+                            price: property['price'],
+                            imageUrl: property['imageUrl'],
+                            isLongStay: false,
+                          );
+                        },
+                      ),
               ),
             ],
           ),

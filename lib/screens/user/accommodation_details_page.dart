@@ -25,6 +25,9 @@ class AccommodationDetailsPage extends StatefulWidget {
 }
 
 class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
+  bool _showFullDescription = false;
+  bool _showAllAmenities = false;
+  bool _showAllRules = false;
 
   @override
   Widget build(BuildContext context) {
@@ -294,7 +297,7 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Description Section
+                      // Description Section - Collapsible
                       const Text(
                         'About this place',
                         style: TextStyle(
@@ -305,8 +308,10 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      
+                      // Short description (always visible)
                       Text(
-                        'Welcome to this stunning property in ${widget.location}! This beautifully designed space offers the perfect combination of modern comfort and convenience.\n\n✨ Highlights:\n• Fully furnished with contemporary decor\n• High-speed WiFi throughout\n• Prime location with easy access to transport\n• Professional cleaning between stays\n• 24/7 support available\n\nWhether you\'re here for business or leisure, you\'ll find everything you need for a comfortable stay. The space is thoughtfully designed with your comfort in mind.',
+                        'Welcome to this stunning property in ${widget.location}! This beautifully designed space offers the perfect combination of modern comfort and convenience.',
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.grey[700],
@@ -314,39 +319,66 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
                           letterSpacing: 0.1,
                         ),
                       ),
+                      
+                      // Collapsible full description
+                      AnimatedCrossFade(
+                        firstChild: const SizedBox.shrink(),
+                        secondChild: Text(
+                          '\n\n✨ Highlights:\n• Fully furnished with contemporary decor\n• High-speed WiFi throughout\n• Prime location with easy access to transport\n• Professional cleaning between stays\n• 24/7 support available\n\nWhether you\'re here for business or leisure, you\'ll find everything you need for a comfortable stay. The space is thoughtfully designed with your comfort in mind.\n\nThe neighborhood is vibrant and safe, with excellent restaurants, cafes, and shopping within walking distance. Public transport is easily accessible, making it convenient to explore the city.',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey[700],
+                            height: 1.6,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                        crossFadeState: _showFullDescription 
+                            ? CrossFadeState.showSecond 
+                            : CrossFadeState.showFirst,
+                        duration: const Duration(milliseconds: 300),
+                      ),
+                      
+                      const SizedBox(height: 12),
+                      
+                      // Show more/less button for description
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _showFullDescription = !_showFullDescription;
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _showFullDescription ? 'Show less' : 'Read more',
+                                style: TextStyle(
+                                  color: Colors.grey[700],
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                _showFullDescription 
+                                    ? Icons.keyboard_arrow_up_rounded 
+                                    : Icons.keyboard_arrow_down_rounded,
+                                color: Colors.grey[700],
+                                size: 18,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 24),
                       
-                      // House Rules Section
-                      const Text(
-                        'House Rules',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A1A1A),
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.blue[50],
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.blue[100]!),
-                        ),
-                        child: const Column(
-                          children: [
-                            RuleItem(icon: Icons.smoke_free_rounded, text: 'Smoke-free property'),
-                            RuleItem(icon: Icons.pets_rounded, text: 'Pet-friendly (contact host first)'),
-                            RuleItem(icon: Icons.volume_off_rounded, text: 'Quiet hours: 10 PM - 8 AM'),
-                            RuleItem(icon: Icons.login_rounded, text: 'Check-in: 3:00 PM onwards'),
-                            RuleItem(icon: Icons.logout_rounded, text: 'Check-out: Before 11:00 AM'),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      
-                      // What this place offers Section (merged with amenities)
+                      // What this place offers Section - Collapsible
                       const Text(
                         'What this place offers',
                         style: TextStyle(
@@ -364,18 +396,159 @@ class _AccommodationDetailsPageState extends State<AccommodationDetailsPage> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.grey[200]!),
                         ),
-                        child: const Column(
+                        child: Column(
                           children: [
-                            FeatureItem(icon: Icons.wifi_rounded, text: 'High-speed WiFi (100+ Mbps)'),
-                            FeatureItem(icon: Icons.tv_rounded, text: 'Smart TV with streaming services'),
-                            FeatureItem(icon: Icons.ac_unit_rounded, text: 'Climate control & heating'),
-                            FeatureItem(icon: Icons.local_laundry_service_rounded, text: 'In-unit washer & dryer'),
-                            FeatureItem(icon: Icons.kitchen_rounded, text: 'Fully equipped modern kitchen'),
-                            FeatureItem(icon: Icons.bathtub_rounded, text: 'Private bathroom with hot water'),
-                            FeatureItem(icon: Icons.local_parking_rounded, text: 'Free dedicated parking space'),
-                            FeatureItem(icon: Icons.security_rounded, text: '24/7 security & keyless entry'),
-                            FeatureItem(icon: Icons.cleaning_services_rounded, text: 'Weekly cleaning service'),
-                            FeatureItem(icon: Icons.elevator_rounded, text: 'Elevator access (no stairs)'),
+                            // Always visible amenities (top 5)
+                            const FeatureItem(icon: Icons.wifi_rounded, text: 'High-speed WiFi (100+ Mbps)'),
+                            const FeatureItem(icon: Icons.tv_rounded, text: 'Smart TV with streaming services'),
+                            const FeatureItem(icon: Icons.kitchen_rounded, text: 'Fully equipped modern kitchen'),
+                            const FeatureItem(icon: Icons.local_parking_rounded, text: 'Free dedicated parking space'),
+                            const FeatureItem(icon: Icons.ac_unit_rounded, text: 'Climate control & heating'),
+                            
+                            // Collapsible amenities
+                            AnimatedCrossFade(
+                              firstChild: const SizedBox.shrink(),
+                              secondChild: const Column(
+                                children: [
+                                  FeatureItem(icon: Icons.local_laundry_service_rounded, text: 'In-unit washer & dryer'),
+                                  FeatureItem(icon: Icons.bathtub_rounded, text: 'Private bathroom with hot water'),
+                                  FeatureItem(icon: Icons.security_rounded, text: '24/7 security & keyless entry'),
+                                  FeatureItem(icon: Icons.cleaning_services_rounded, text: 'Weekly cleaning service'),
+                                  FeatureItem(icon: Icons.elevator_rounded, text: 'Elevator access (no stairs)'),
+                                  FeatureItem(icon: Icons.balcony_rounded, text: 'Private balcony with view'),
+                                  FeatureItem(icon: Icons.fitness_center_rounded, text: 'Gym access included'),
+                                ],
+                              ),
+                              crossFadeState: _showAllAmenities 
+                                  ? CrossFadeState.showSecond 
+                                  : CrossFadeState.showFirst,
+                              duration: const Duration(milliseconds: 300),
+                            ),
+                            
+                            const SizedBox(height: 8),
+                            
+                            // Show more/less button
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _showAllAmenities = !_showAllAmenities;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF4F6CAD).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _showAllAmenities ? 'Show less' : 'Show 7 more amenities',
+                                      style: const TextStyle(
+                                        color: Color(0xFF4F6CAD),
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      _showAllAmenities 
+                                          ? Icons.keyboard_arrow_up_rounded 
+                                          : Icons.keyboard_arrow_down_rounded,
+                                      color: const Color(0xFF4F6CAD),
+                                      size: 18,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 32),
+                      
+                      // House Rules Section - Collapsible
+                      const Text(
+                        'House Rules',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1A1A1A),
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.blue[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.blue[100]!),
+                        ),
+                        child: Column(
+                          children: [
+                            // Always visible rules (top 3)
+                            const RuleItem(icon: Icons.smoke_free_rounded, text: 'Smoke-free property'),
+                            const RuleItem(icon: Icons.login_rounded, text: 'Check-in: 3:00 PM onwards'),
+                            const RuleItem(icon: Icons.logout_rounded, text: 'Check-out: Before 11:00 AM'),
+                            
+                            // Collapsible rules
+                            AnimatedCrossFade(
+                              firstChild: const SizedBox.shrink(),
+                              secondChild: const Column(
+                                children: [
+                                  RuleItem(icon: Icons.pets_rounded, text: 'Pet-friendly (contact host first)'),
+                                  RuleItem(icon: Icons.volume_off_rounded, text: 'Quiet hours: 10 PM - 8 AM'),
+                                  RuleItem(icon: Icons.group_rounded, text: 'Maximum 4 guests'),
+                                  RuleItem(icon: Icons.celebration_outlined, text: 'No parties or events'),
+                                ],
+                              ),
+                              crossFadeState: _showAllRules 
+                                  ? CrossFadeState.showSecond 
+                                  : CrossFadeState.showFirst,
+                              duration: const Duration(milliseconds: 300),
+                            ),
+                            
+                            const SizedBox(height: 8),
+                            
+                            // Show more/less button
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _showAllRules = !_showAllRules;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _showAllRules ? 'Show less' : 'Show 4 more rules',
+                                      style: const TextStyle(
+                                        color: Colors.blue,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      _showAllRules 
+                                          ? Icons.keyboard_arrow_up_rounded 
+                                          : Icons.keyboard_arrow_down_rounded,
+                                      color: Colors.blue,
+                                      size: 18,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
