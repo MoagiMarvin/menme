@@ -7,8 +7,8 @@ import 'screens/owner/owner_dashboard.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
-    url: 'YOUR_SUPABASE_URL',
-    anonKey: 'YOUR_SUPABASE_ANON_KEY',
+    url: 'https://awzpatpmkkyltgqyuofj.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF3enBhdHBta2t5bHRncXl1b2ZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTEwMjg0NDksImV4cCI6MjA2NjYwNDQ0OX0.sort_Uqh53BBojYqfaPTdJvFoS_fqkUjO0CDeEcJgYU',
   );
   runApp(const AccommodationApp());
 }
