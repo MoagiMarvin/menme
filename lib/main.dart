@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'screens/user/accommodation_search_screen.dart';
+import 'screens/user/long_stay_screen.dart';
 import 'screens/user/reservation_form_screen.dart';
 import 'screens/owner/owner_dashboard.dart';
 
@@ -64,7 +64,7 @@ class LandingPage extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const AccommodationSearchScreen(),
+                    builder: (context) => const LongStayScreen(),
                   ),
                 );
               },

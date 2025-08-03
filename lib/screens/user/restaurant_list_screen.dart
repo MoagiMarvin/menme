@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../widgets/category_button.dart';
-import 'accommodation_search_screen.dart';
+import 'long_stay_screen.dart';
 import 'short_stay_screen.dart';
 import 'restaurant_details_screen.dart';
 import 'reservation_form_screen.dart';
@@ -319,7 +319,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
                                       Navigator.pushReplacement(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => const AccommodationSearchScreen(),
+                                          builder: (context) => const LongStayScreen(),
                                         ),
                                       );
                                     } else if (newValue == 'Short Stay') {

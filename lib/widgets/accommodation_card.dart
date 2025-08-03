@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../screens/user/accommodation_details_page.dart';
+import '../screens/user/short_stay_details_page.dart';
+import '../screens/user/long_stay_details_page.dart';
 import '../theme/app_theme.dart';
 
 class AccommodationCard extends StatelessWidget {
@@ -40,14 +41,23 @@ class AccommodationCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => AccommodationDetailsPage(
-              title: title,
-              rating: rating,
-              location: location,
-              availability: '$availableCount available',
-              price: price,
-              imageUrl: imageUrl,
-            ),
+            builder: (context) => isLongStay 
+              ? LongStayDetailsPage(
+                  title: title,
+                  rating: rating,
+                  location: location,
+                  availability: '$availableCount available',
+                  price: price,
+                  imageUrl: imageUrl,
+                )
+              : ShortStayDetailsPage(
+                  title: title,
+                  rating: rating,
+                  location: location,
+                  availability: '$availableCount available',
+                  price: price,
+                  imageUrl: imageUrl,
+                ),
           ),
         );
       },

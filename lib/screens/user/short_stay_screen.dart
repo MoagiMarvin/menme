@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../widgets/accommodation_card.dart';
 import '../../widgets/category_button.dart';
-import 'accommodation_search_screen.dart';
+import 'long_stay_screen.dart';
 import 'restaurant_list_screen.dart';
 
 class ShortStayScreen extends StatefulWidget {
@@ -19,6 +19,13 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
   // Category filter state  
   String _selectedCategory = '';
   final List<String> _categories = ['Bachelor', 'Lodge', 'Guest House', 'Flat', 'Holiday Home'];
+  
+  // Search bar state
+  bool _isSearchExpanded = false;
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  double _priceRangeMin = 1000;
+  double _priceRangeMax = 5000;
   
   // Mock data for properties
   final List<Map<String, dynamic>> _allProperties = [
@@ -88,12 +95,30 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
     },
   ];
   
-  // Get filtered properties based on selected category
+  // Get filtered properties based on selected category and price
   List<Map<String, dynamic>> get _filteredProperties {
-    if (_selectedCategory.isEmpty) {
-      return _allProperties;
+    var filtered = _allProperties;
+    
+    // Filter by category
+    if (_selectedCategory.isNotEmpty) {
+      filtered = filtered.where((property) => property['category'] == _selectedCategory).toList();
     }
-    return _allProperties.where((property) => property['category'] == _selectedCategory).toList();
+    
+    // Filter by price range (extract numeric values from price strings)
+    filtered = filtered.where((property) {
+      String priceStr = property['price'] as String;
+      // Extract price from strings like "R2,850/night"
+      RegExp regExp = RegExp(r'R(\d{1,3}(?:,\d{3})*)');
+      var match = regExp.firstMatch(priceStr);
+      if (match != null) {
+        String priceNumStr = match.group(1)!.replaceAll(',', '');
+        int price = int.parse(priceNumStr);
+        return price >= _priceRangeMin && price <= _priceRangeMax;
+      }
+      return true; // Include if we can't parse the price
+    }).toList();
+    
+    return filtered;
   }
   
   @override
@@ -106,143 +131,287 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Beautiful modern search bar with dropdown
-              Container(
+              // Airbnb-style collapsible search bar
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(_isSearchExpanded ? 16 : 20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
+                      color: Colors.grey.withOpacity(_isSearchExpanded ? 0.15 : 0.1),
+                      blurRadius: _isSearchExpanded ? 25 : 20,
+                      offset: Offset(0, _isSearchExpanded ? 10 : 8),
                       spreadRadius: 0,
                     ),
                   ],
                 ),
-                child: Row(
+                child: Column(
                   children: [
-                    // Search icon with beautiful background
-                    Container(
-                      margin: const EdgeInsets.all(8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.search_rounded,
-                        color: Colors.grey,
-                        size: 24,
-                      ),
-                    ),
-                    // Search input field
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: TextField(
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF2D3142),
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Search resorts and short stays...',
-                            border: InputBorder.none,
-                            hintStyle: TextStyle(
-                              color: Colors.grey[500],
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    // Modern dropdown with better styling
-                    Container(
-                      margin: const EdgeInsets.all(8),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[800],
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.2),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: DropdownButton<String>(
-                        value: _selectedOption,
-                        icon: const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        elevation: 0,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        selectedItemBuilder: (BuildContext context) {
-                          return _options.map<Widget>((String value) {
-                            return Center(
-                              child: Text(
-                                value,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                    // Main search bar
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _isSearchExpanded = true;
+                        });
+                        _searchFocusNode.requestFocus();
+                      },
+                      child: Container(
+                        padding: EdgeInsets.all(_isSearchExpanded ? 16 : 8),
+                        child: Row(
+                          children: [
+                            // Search icon
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                            );
-                          }).toList();
-                        },
-                        underline: const SizedBox.shrink(),
-                        dropdownColor: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        onChanged: (String? newValue) {
-                          setState(() {
-                            _selectedOption = newValue!;
-                          });
-                          
-                          // Navigate based on selection
-                          if (newValue == 'Long Stay') {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const AccommodationSearchScreen(),
-                              ),
-                            );
-                          } else if (newValue == 'Restaurants') {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const RestaurantListScreen(),
-                              ),
-                            );
-                          }
-                        },
-                        items: _options.map<DropdownMenuItem<String>>((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              child: Text(
-                                value,
-                                style: const TextStyle(
-                                  color: Colors.black87,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              child: const Icon(
+                                Icons.search_rounded,
+                                color: Colors.grey,
+                                size: 24,
                               ),
                             ),
-                          );
-                        }).toList(),
+                            
+                            const SizedBox(width: 12),
+                            
+                            // Search input
+                            Expanded(
+                              child: _isSearchExpanded
+                                  ? TextField(
+                                      controller: _searchController,
+                                      focusNode: _searchFocusNode,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xFF2D3142),
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: 'Search accommodations, location...',
+                                        border: InputBorder.none,
+                                        hintStyle: TextStyle(
+                                          color: Colors.grey[500],
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    )
+                                  : Text(
+                                      'Search accommodations, location...',
+                                      style: TextStyle(
+                                        color: Colors.grey[500],
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                            ),
+                            
+                            // Collapse button when expanded
+                            if (_isSearchExpanded) ...[
+                              const SizedBox(width: 8),
+                              GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    _isSearchExpanded = false;
+                                  });
+                                  _searchFocusNode.unfocus();
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[100],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.grey,
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            
+                            // Navigation dropdown (always visible when collapsed)
+                            if (!_isSearchExpanded) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[800],
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.2),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: DropdownButton<String>(
+                                  value: _selectedOption,
+                                  icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                  elevation: 0,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  selectedItemBuilder: (BuildContext context) {
+                                    return _options.map<Widget>((String value) {
+                                      return Center(
+                                        child: Text(
+                                          value,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList();
+                                  },
+                                  underline: const SizedBox.shrink(),
+                                  dropdownColor: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  onChanged: (String? newValue) {
+                                    setState(() {
+                                      _selectedOption = newValue!;
+                                    });
+                                    
+                                    // Navigate based on selection
+                                    if (newValue == 'Long Stay') {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const LongStayScreen(),
+                                        ),
+                                      );
+                                    } else if (newValue == 'Restaurants') {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const RestaurantListScreen(),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  items: _options.map<DropdownMenuItem<String>>((String value) {
+                                    return DropdownMenuItem<String>(
+                                      value: value,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        child: Text(
+                                          value,
+                                          style: const TextStyle(
+                                            color: Colors.black87,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
+                    
+                    // Expanded filter section (shown when search is active)
+                    if (_isSearchExpanded) ...[
+                      const Divider(height: 1, color: Colors.grey),
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            // Price range slider
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.grey[50],
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.grey[200]!),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      const Text(
+                                        'Price Range',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey[800],
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        child: Text(
+                                          'R${_priceRangeMin.round()} - R${_priceRangeMax.round()}',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 14,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  RangeSlider(
+                                    values: RangeValues(_priceRangeMin, _priceRangeMax),
+                                    min: 500,
+                                    max: 8000,
+                                    divisions: 15,
+                                    activeColor: Colors.grey[800],
+                                    inactiveColor: Colors.grey[300],
+                                    onChanged: (RangeValues values) {
+                                      setState(() {
+                                        _priceRangeMin = values.start;
+                                        _priceRangeMax = values.end;
+                                      });
+                                    },
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'R500',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey[600],
+                                        ),
+                                      ),
+                                      Text(
+                                        'R8000',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey[600],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
