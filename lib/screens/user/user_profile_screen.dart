@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../auth/login_screen.dart';
+import '../owner/owner_dashboard.dart';
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -18,13 +20,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   bool _isEditing = false;
   bool _isLoading = false;
   
-  // Mock user data - will be replaced with real data from database
+  // User data from database
   String _profileImageUrl = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face';
-  String _userType = 'tenant'; // 'tenant' or 'landlord'
-  DateTime _joinDate = DateTime(2023, 6, 15);
-  int _bookingsCount = 5;
+  String _userType = 'tenant'; // 'tenant' or 'owner'
+  DateTime _joinDate = DateTime.now();
+  int _bookingsCount = 0;
   int _propertiesCount = 0;
-  bool _isVerified = true;
+  bool _isVerified = false;
+  String _userId = '';
 
   @override
   void initState() {
@@ -41,12 +44,108 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     super.dispose();
   }
 
-  void _loadUserData() {
-    // Mock data - will be replaced with database fetch
-    _nameController.text = 'John Doe';
-    _emailController.text = 'john.doe@email.com';
-    _phoneController.text = '+27 82 123 4567';
-    _bioController.text = 'Traveler and digital nomad. Love exploring new places and meeting new people.';
+  Future<void> _loadUserData() async {
+    try {
+      final supabase = Supabase.instance.client;
+      final user = supabase.auth.currentUser;
+      
+      if (user == null) {
+        // Redirect to login if not authenticated
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
+        );
+        return;
+      }
+      
+      _userId = user.id;
+      
+      // Load user profile from database
+      final response = await supabase
+          .from('users')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle(); // Use maybeSingle instead of single to handle missing records
+      
+      if (response == null) {
+        // User doesn't exist in users table, create them
+        await supabase.from('users').insert({
+          'id': user.id,
+          'email': user.email,
+          'full_name': user.userMetadata?['full_name'] ?? user.email?.split('@')[0] ?? 'User',
+          'phone': user.userMetadata?['phone'] ?? '',
+          'user_type': user.userMetadata?['user_type'] ?? 'tenant',
+          'total_bookings': 0,
+          'total_properties': 0,
+          'is_verified': false,
+        });
+        
+        // Set default values
+        setState(() {
+          _nameController.text = user.userMetadata?['full_name'] ?? user.email?.split('@')[0] ?? 'User';
+          _emailController.text = user.email ?? '';
+          _phoneController.text = user.userMetadata?['phone'] ?? '';
+          _bioController.text = '';
+          _userType = user.userMetadata?['user_type'] ?? 'tenant';
+          _bookingsCount = 0;
+          _propertiesCount = 0;
+          _isVerified = false;
+          _joinDate = DateTime.now();
+        });
+      } else {
+        // User exists, load their data
+        setState(() {
+          _nameController.text = response['full_name'] ?? '';
+          _emailController.text = response['email'] ?? user.email ?? '';
+          _phoneController.text = response['phone'] ?? '';
+          _bioController.text = response['bio'] ?? '';
+          _userType = response['user_type'] ?? 'tenant';
+          _bookingsCount = response['total_bookings'] ?? 0;
+          _propertiesCount = response['total_properties'] ?? 0;
+          _isVerified = response['is_verified'] ?? false;
+          _joinDate = DateTime.parse(response['created_at']);
+          if (response['profile_image_url'] != null) {
+            _profileImageUrl = response['profile_image_url'];
+          }
+        });
+      }
+      
+    } catch (e) {
+      print('Profile loading error: $e'); // Debug log
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Error loading profile'),
+                Text(
+                  e.toString(),
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+        
+        // Set some default values to prevent crashes
+        final supabase = Supabase.instance.client;
+        final currentUser = supabase.auth.currentUser;
+        
+        setState(() {
+          _nameController.text = currentUser?.email ?? 'User';
+          _emailController.text = currentUser?.email ?? '';
+          _userType = 'tenant';
+          _bookingsCount = 0;
+          _propertiesCount = 0;
+          _isVerified = false;
+          _joinDate = DateTime.now();
+        });
+      }
+    }
   }
 
   Future<void> _saveProfile() async {
@@ -57,8 +156,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     });
 
     try {
-      // TODO: Implement Supabase profile update
-      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+      final supabase = Supabase.instance.client;
+      
+      // Update user profile in database
+      await supabase.from('users').update({
+        'full_name': _nameController.text.trim(),
+        'phone': _phoneController.text.trim(),
+        'bio': _bioController.text.trim(),
+        'user_type': _userType,
+      }).eq('id', _userId);
       
       if (mounted) {
         setState(() {
@@ -90,6 +196,156 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
   }
 
+  void _showQuickRoleSwitch() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(
+              Icons.swap_horiz,
+              color: const Color(0xFF4F6CAD),
+              size: 24,
+            ),
+            const SizedBox(width: 8),
+            const Text('Switch Account Type'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Current: ${_userType == 'tenant' ? 'Tenant' : 'Owner'}',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey[600],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Switch to ${_userType == 'tenant' ? 'Owner' : 'Tenant'}?',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: (_userType == 'tenant' ? Colors.green : const Color(0xFF4F6CAD)).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: _userType == 'tenant' ? Colors.green : const Color(0xFF4F6CAD),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    _userType == 'tenant' ? Icons.home : Icons.person,
+                    color: _userType == 'tenant' ? Colors.green : const Color(0xFF4F6CAD),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _userType == 'tenant' 
+                          ? 'List properties and manage bookings'
+                          : 'Search and book accommodations',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: _userType == 'tenant' ? Colors.green[700] : const Color(0xFF4F6CAD),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              Navigator.pop(context);
+              await _quickSwitchRole();
+            },
+            icon: const Icon(Icons.swap_horiz, size: 18),
+            label: const Text('Switch'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _userType == 'tenant' ? Colors.green : const Color(0xFF4F6CAD),
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _quickSwitchRole() async {
+    try {
+      final newRole = _userType == 'tenant' ? 'owner' : 'tenant';
+      
+      // Update in database
+      final supabase = Supabase.instance.client;
+      await supabase.from('users').update({
+        'user_type': newRole,
+      }).eq('id', _userId);
+      
+      // Update local state
+      setState(() {
+        _userType = newRole;
+      });
+      
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(
+                newRole == 'tenant' ? Icons.person : Icons.home,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text('Switched to ${newRole == 'tenant' ? 'Tenant' : 'Owner'} successfully!'),
+            ],
+          ),
+          backgroundColor: newRole == 'tenant' ? const Color(0xFF4F6CAD) : Colors.green,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+      
+      // Navigate to Owner Dashboard if switched to owner
+      if (newRole == 'owner') {
+        Future.delayed(const Duration(seconds: 1), () {
+          if (mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const OwnerDashboard(),
+              ),
+            );
+          }
+        });
+      }
+      
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error switching role: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   void _logout() {
     showDialog(
       context: context,
@@ -102,13 +358,24 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (context) => const LoginScreen()),
-                (route) => false,
-              );
+              try {
+                // Sign out from Supabase
+                await Supabase.instance.client.auth.signOut();
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                  (route) => false,
+                );
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Error logging out: ${e.toString()}'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
             },
             child: const Text('Logout', style: TextStyle(color: Colors.red)),
           ),
@@ -174,6 +441,46 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
             ),
             actions: [
+              // Quick Role Switch Button
+              Container(
+                margin: const EdgeInsets.only(right: 8),
+                child: GestureDetector(
+                  onTap: _showQuickRoleSwitch,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: _userType == 'tenant' ? const Color(0xFF4F6CAD) : Colors.green,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white, width: 1),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _userType == 'tenant' ? Icons.person : Icons.home,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _userType == 'tenant' ? 'Tenant' : 'Owner',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.swap_horiz,
+                          color: Colors.white,
+                          size: 14,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               if (!_isEditing)
                 IconButton(
                   icon: const Icon(Icons.edit, color: Colors.white),
@@ -269,7 +576,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              _userType == 'tenant' ? 'Tenant' : 'Landlord',
+                              _userType == 'tenant' ? 'Tenant' : 'Owner',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
@@ -458,10 +765,180 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             hintText: 'Tell us about yourself...',
                           ),
                         ),
+                        
+                        const SizedBox(height: 20),
+                        
+                        // User Type Toggle
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[50],
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey[200]!),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.swap_horiz,
+                                    color: const Color(0xFF4F6CAD),
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    'Account Type',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF2D3142),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: Colors.grey[300]!),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: GestureDetector(
+                                        onTap: _isEditing ? () {
+                                          setState(() {
+                                            _userType = 'tenant';
+                                          });
+                                        } : null,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: _userType == 'tenant' 
+                                                ? const Color(0xFF4F6CAD) 
+                                                : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                Icons.person,
+                                                color: _userType == 'tenant' 
+                                                    ? Colors.white 
+                                                    : Colors.grey[600],
+                                                size: 16,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Tenant',
+                                                style: TextStyle(
+                                                  color: _userType == 'tenant' 
+                                                      ? Colors.white 
+                                                      : Colors.grey[600],
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: GestureDetector(
+                                        onTap: _isEditing ? () {
+                                          setState(() {
+                                            _userType = 'owner';
+                                          });
+                                        } : null,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: _userType == 'owner' 
+                                                ? Colors.green 
+                                                : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                Icons.home,
+                                                color: _userType == 'owner' 
+                                                    ? Colors.white 
+                                                    : Colors.grey[600],
+                                                size: 16,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Owner',
+                                                style: TextStyle(
+                                                  color: _userType == 'owner' 
+                                                      ? Colors.white 
+                                                      : Colors.grey[600],
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                _userType == 'tenant' 
+                                    ? 'Search and book accommodations'
+                                    : 'List properties and manage bookings',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey[600],
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ),
+                
+                const SizedBox(height: 20),
+                
+                // Owner Dashboard Button (only show if user is owner)
+                if (_userType == 'owner')
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 20),
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const OwnerDashboard(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.dashboard, size: 20),
+                      label: const Text('Go to Owner Dashboard'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
                 
                 const SizedBox(height: 100),
               ],

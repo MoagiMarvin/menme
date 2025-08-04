@@ -3,6 +3,7 @@ import '../../widgets/accommodation_card.dart';
 import '../../widgets/category_button.dart';
 import 'long_stay_screen.dart';
 import 'restaurant_list_screen.dart';
+import 'user_profile_screen.dart';
 
 class ShortStayScreen extends StatefulWidget {
   const ShortStayScreen({super.key});
@@ -496,6 +497,28 @@ class _ShortStayScreenState extends State<ShortStayScreen> {
         selectedItemColor: Colors.grey[800]!,
         unselectedItemColor: Colors.grey,
         showUnselectedLabels: true,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              // Already on Discover (Short Stay screen)
+              break;
+            case 1:
+              // TODO: Navigate to Messages screen
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Messages feature coming soon!')),
+              );
+              break;
+            case 2:
+              // Navigate to Profile screen
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const UserProfileScreen(),
+                ),
+              );
+              break;
+          }
+        },
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.explore),

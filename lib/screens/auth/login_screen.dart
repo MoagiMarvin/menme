@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'signup_screen.dart';
 import '../user/long_stay_screen.dart';
 
@@ -33,22 +34,29 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // TODO: Implement Supabase login
-      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+      final supabase = Supabase.instance.client;
       
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Login successful! Welcome back.'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        
-        // Navigate to main app
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const LongStayScreen()),
-        );
+      // Sign in user with Supabase Auth
+      final response = await supabase.auth.signInWithPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+
+      if (response.user != null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Login successful! Welcome back.'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          
+          // Navigate to main app
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const LongStayScreen()),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

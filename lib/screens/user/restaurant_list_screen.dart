@@ -4,6 +4,7 @@ import 'long_stay_screen.dart';
 import 'short_stay_screen.dart';
 import 'restaurant_details_screen.dart';
 import 'reservation_form_screen.dart';
+import 'user_profile_screen.dart';
 
 class RestaurantListScreen extends StatefulWidget {
   const RestaurantListScreen({super.key});
@@ -537,6 +538,28 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
         selectedItemColor: Colors.blue,
         unselectedItemColor: Colors.grey,
         showUnselectedLabels: true,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              // Already on Discover (Restaurant screen)
+              break;
+            case 1:
+              // TODO: Navigate to Messages screen
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Messages feature coming soon!')),
+              );
+              break;
+            case 2:
+              // Navigate to Profile screen
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const UserProfileScreen(),
+                ),
+              );
+              break;
+          }
+        },
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.explore),

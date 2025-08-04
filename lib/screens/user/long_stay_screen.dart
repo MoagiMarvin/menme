@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../widgets/accommodation_card.dart';
 import '../../widgets/category_button.dart';
 import 'short_stay_screen.dart';
 import 'restaurant_list_screen.dart';
+import 'user_profile_screen.dart';
 
 class LongStayScreen extends StatefulWidget {
   const LongStayScreen({super.key});
@@ -27,49 +29,81 @@ class _LongStayScreenState extends State<LongStayScreen> {
   double _priceRangeMin = 800;
   double _priceRangeMax = 3000;
   
-  // Mock data for properties
-  final List<Map<String, dynamic>> _allProperties = [
-    {
-      'title': 'Modern Studio Apartment',
-      'category': 'Bachelor',
-      'location': 'Johannesburg CBD',
-      'availableCount': 3,
-      'price': 'R1,200/month',
-      'imageUrl': 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267',
-    },
-    {
-      'title': 'Luxury Apartment with View',
-      'category': 'Single',
-      'location': 'Cape Town City Center',
-      'availableCount': 7,
-      'price': 'R1,800/month',
-      'imageUrl': 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2',
-    },
-    {
-      'title': 'Cozy 2-Bedroom House',
-      'category': 'House',
-      'location': 'Pretoria Suburbs',
-      'availableCount': 1,
-      'price': 'R2,500/month',
-      'imageUrl': 'https://images.unsplash.com/photo-1568605114967-8130f3a36994',
-    },
-    {
-      'title': 'Shared Student Housing',
-      'category': 'Sharing',
-      'location': 'Stellenbosch',
-      'availableCount': 5,
-      'price': 'R900/month',
-      'imageUrl': 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688',
-    },
-    {
-      'title': 'Executive Apartment',
-      'category': 'Apartment',
-      'location': 'Sandton',
-      'availableCount': 2,
-      'price': 'R2,800/month',
-      'imageUrl': 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750',
-    },
-  ];
+  // Database properties data
+  List<Map<String, dynamic>> _allProperties = [];
+  bool _isLoading = true;
+  
+  @override
+  void initState() {
+    super.initState();
+    _loadProperties();
+  }
+  
+  Future<void> _loadProperties() async {
+    try {
+      final supabase = Supabase.instance.client;
+      
+      // Query to get long stay rooms with compound and property info
+      final response = await supabase
+          .from('rooms')
+          .select('''
+            id,
+            room_name,
+            monthly_price,
+            available_quantity,
+            total_quantity,
+            main_image_path,
+            property_id,
+            properties!inner(
+              property_type,
+              property_name,
+              business_type,
+              compound_id,
+              compounds!inner(
+                name,
+                area,
+                city,
+                province
+              )
+            )
+          ''')
+          .eq('business_type', 'long_stay')
+          .eq('status', 'active');
+      
+      setState(() {
+        _allProperties = (response as List).map((room) {
+          final property = room['properties'];
+          final compound = property['compounds'];
+          
+          return {
+            'id': room['id'],
+            'title': room['room_name'] ?? property['property_name'],
+            'category': property['property_type'],
+            'location': '${compound['area']}, ${compound['city']}',
+            'availableCount': room['available_quantity'] ?? 0,
+            'totalCount': room['total_quantity'] ?? 0,
+            'price': 'R${room['monthly_price']?.toStringAsFixed(0) ?? '0'}/month',
+            'imageUrl': room['main_image_path'] != null 
+                ? 'https://awzpatpmkkyltgqyuofj.supabase.co/storage/v1/object/public/room-images/${room['main_image_path']}'
+                : 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267', // Fallback image
+          };
+        }).toList();
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error loading properties: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
   
   // Get filtered properties based on selected category and price
   List<Map<String, dynamic>> get _filteredProperties {
@@ -416,53 +450,72 @@ class _LongStayScreenState extends State<LongStayScreen> {
               
               // Accommodation listings
               Expanded(
-                child: _filteredProperties.isEmpty
-                    ? Center(
+                child: _isLoading
+                    ? const Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: 64,
-                              color: Colors.grey[400],
+                            CircularProgressIndicator(
+                              color: Color(0xFF4F6CAD),
                             ),
-                            const SizedBox(height: 16),
+                            SizedBox(height: 16),
                             Text(
-                              'No properties found',
+                              'Loading properties...',
                               style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Try adjusting your price range or category',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey[500],
+                                fontSize: 16,
+                                color: Colors.grey,
                               ),
                             ),
                           ],
                         ),
                       )
-                    : ListView.separated(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        itemCount: _filteredProperties.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 15),
-                        itemBuilder: (context, index) {
-                          final property = _filteredProperties[index];
-                          return AccommodationCard(
-                            title: property['title'],
-                            rating: 0.0,
-                            location: property['location'],
-                            availableCount: property['availableCount'],
-                            price: property['price'],
-                            imageUrl: property['imageUrl'],
-                            isLongStay: true,
-                          );
-                        },
-                      ),
+                    : _filteredProperties.isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.search_off_rounded,
+                                  size: 64,
+                                  color: Colors.grey[400],
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'No properties found',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Try adjusting your price range or category',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey[500],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            itemCount: _filteredProperties.length,
+                            separatorBuilder: (context, index) => const SizedBox(height: 15),
+                            itemBuilder: (context, index) {
+                              final property = _filteredProperties[index];
+                              return AccommodationCard(
+                                title: property['title'],
+                                rating: 0.0,
+                                location: property['location'],
+                                availableCount: property['availableCount'],
+                                price: property['price'],
+                                imageUrl: property['imageUrl'],
+                                isLongStay: true,
+                              );
+                            },
+                          ),
               ),
             ],
           ),
@@ -472,6 +525,28 @@ class _LongStayScreenState extends State<LongStayScreen> {
         selectedItemColor: Colors.grey[800]!,
         unselectedItemColor: Colors.grey,
         showUnselectedLabels: true,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              // Already on Discover (Long Stay screen)
+              break;
+            case 1:
+              // TODO: Navigate to Messages screen
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Messages feature coming soon!')),
+              );
+              break;
+            case 2:
+              // Navigate to Profile screen
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const UserProfileScreen(),
+                ),
+              );
+              break;
+          }
+        },
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.explore),

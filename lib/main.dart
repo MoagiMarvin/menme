@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/user/long_stay_screen.dart';
 import 'screens/user/reservation_form_screen.dart';
 import 'screens/owner/owner_dashboard.dart';
+import 'screens/auth/login_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,7 +65,7 @@ class LandingPage extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const LongStayScreen(),
+                    builder: (context) => const LoginScreen(),
                   ),
                 );
               },
@@ -73,7 +74,7 @@ class LandingPage extends StatelessWidget {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
               ),
-              child: const Text('Find Accommodation'),
+              child: const Text('Login / Sign Up'),
             ),
             const SizedBox(height: 20),
             ElevatedButton(

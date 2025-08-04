@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/compound.dart';
 import '../../models/booking.dart';
 import '../../widgets/forms/compound_property_form.dart';
@@ -25,12 +26,64 @@ class CompoundViewScreen extends StatefulWidget {
 class _CompoundViewScreenState extends State<CompoundViewScreen> {
   List<Map<String, dynamic>> _properties = [];
   List<Booking> _bookings = [];
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    // Load properties for this compound
-    // In a real app, this would come from a database
+    _loadProperties();
+  }
+  
+  Future<void> _loadProperties() async {
+    try {
+      final supabase = Supabase.instance.client;
+      final userId = supabase.auth.currentUser?.id;
+      
+      if (userId == null) {
+        throw Exception('User not logged in');
+      }
+      
+      // Load properties for this compound
+      final response = await supabase
+          .from('properties')
+          .select('*, rooms(*)')
+          .eq('compound_id', widget.compound.id)
+          .eq('owner_id', userId);
+      
+      setState(() {
+        if (response != null && response is List) {
+          _properties = (response as List).map((item) {
+            // Ensure all required fields are present and not null
+            return {
+              'id': item['id']?.toString() ?? '',
+              'compound_id': item['compound_id']?.toString() ?? widget.compound.id,
+              'owner_id': item['owner_id']?.toString() ?? '',
+              'business_type': item['business_type']?.toString() ?? 'long_stay',
+              'property_type': item['property_type']?.toString() ?? 'Property',
+              'property_name': item['property_name']?.toString() ?? 'Unnamed Property',
+              'status': item['status']?.toString() ?? 'active',
+              'rooms': item['rooms'] ?? [],
+            };
+          }).toList();
+        } else {
+          _properties = [];
+        }
+        _isLoading = false;
+      });
+      
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error loading properties: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   void _showAddPropertyDialog() {
@@ -51,7 +104,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
           
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('${property['propertyName']} created! ${goDirectToRooms ? 'Adding rooms...' : ''}'),
+              content: Text('${property['property_name']} created! ${goDirectToRooms ? 'Adding rooms...' : ''}'),
               backgroundColor: Colors.green,
             ),
           );
@@ -91,7 +144,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Select ${businessType.replaceAll('_', ' ').toUpperCase()} Type'),
+        title: Text('Select ${(businessType ?? '').replaceAll('_', ' ').toUpperCase()} Type'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: propertyTypes.map((propertyType) => ListTile(
@@ -118,7 +171,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Give your ${propertyType.toLowerCase()} a unique name that guests will recognize.',
+              'Give your ${(propertyType ?? '').toLowerCase()} a unique name that guests will recognize.',
               style: const TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const SizedBox(height: 16),
@@ -141,10 +194,10 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               if (nameController.text.trim().isNotEmpty) {
                 Navigator.pop(context);
-                _createPropertyFrame(businessType, propertyType, nameController.text.trim());
+                await _createPropertyFrame(businessType, propertyType, nameController.text.trim());
               }
             },
             style: ElevatedButton.styleFrom(
@@ -159,7 +212,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
   }
 
   String _getPropertyNameHint(String propertyType) {
-    switch (propertyType.toLowerCase()) {
+    switch ((propertyType ?? '').toLowerCase()) {
       case 'bachelor':
         return 'e.g., City Bachelor Rooms, Student Lodge';
       case 'lodge':
@@ -183,36 +236,74 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
     }
   }
 
-  void _createPropertyFrame(String businessType, String propertyType, String propertyName) {
-    final newProperty = {
-      'id': DateTime.now().millisecondsSinceEpoch.toString(),
-      'compoundId': widget.compound.id,
-      'businessType': businessType,
-      'propertyType': propertyType,
-      'propertyName': propertyName,
-      'rooms': <Map<String, dynamic>>[], // Initialize empty rooms list
-    };
-    
-    setState(() {
-      _properties.add(newProperty);
-    });
-    
-    widget.onAddProperty(newProperty);
-    
-    // Show success message
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$propertyName created! Click it to add rooms.'),
-        backgroundColor: Colors.green,
-      ),
-    );
+  Future<void> _createPropertyFrame(String businessType, String propertyType, String propertyName) async {
+    try {
+      final supabase = Supabase.instance.client;
+      final userId = supabase.auth.currentUser?.id;
+      
+      if (userId == null) {
+        throw Exception('User not logged in');
+      }
+      
+      // Insert property into database
+      print('Creating property: $propertyName for compound: ${widget.compound.id}');
+      final response = await supabase.from('properties').insert({
+        'compound_id': widget.compound.id,
+        'owner_id': userId,
+        'business_type': businessType,
+        'property_type': propertyType,
+        'property_name': propertyName,
+        'status': 'active',
+      }).select().single();
+      
+      print('Property created successfully: ${response['id']}');
+      
+      // Create property object for local state
+      final newProperty = {
+        'id': response['id']?.toString() ?? '',
+        'compound_id': response['compound_id']?.toString() ?? widget.compound.id,
+        'owner_id': response['owner_id']?.toString() ?? userId,
+        'business_type': response['business_type']?.toString() ?? businessType,
+        'property_type': response['property_type']?.toString() ?? propertyType,
+        'property_name': response['property_name']?.toString() ?? propertyName,
+        'status': response['status']?.toString() ?? 'active',
+        'rooms': <Map<String, dynamic>>[], // Initialize empty rooms list
+      };
+      
+      setState(() {
+        _properties.add(newProperty);
+      });
+      
+      widget.onAddProperty(newProperty);
+      
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$propertyName created! Click it to add rooms.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      
+    } catch (e) {
+      print('Error creating property: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error creating property: ${e.toString()}'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
   }
 
-  IconData _getPropertyIcon(String businessType, String propertyType) {
-    if (businessType == 'dining') {
+  IconData _getPropertyIcon(String? businessType, String? propertyType) {
+    final safeBusinessType = businessType?.toString() ?? '';
+    final safePropertyType = propertyType?.toString() ?? '';
+    
+    if (safeBusinessType == 'dining') {
       return Icons.restaurant;
-    } else if (businessType == 'short_stay') {
-      switch (propertyType.toLowerCase()) {
+    } else if (safeBusinessType == 'short_stay') {
+      switch (safePropertyType.toLowerCase()) {
         case 'bachelor':
           return Icons.single_bed;
         case 'lodge':
@@ -228,7 +319,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
       }
     } else {
       // long_stay
-      switch (propertyType.toLowerCase()) {
+      switch (safePropertyType.toLowerCase()) {
         case 'bachelor':
           return Icons.single_bed;
         case 'single room':
@@ -368,11 +459,13 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
   }
 
   Widget _buildPropertyCard(Map<String, dynamic> property) {
-    final rooms = property['rooms'] as List<dynamic>? ?? [];
-    final propertyType = property['propertyType'] ?? 'Property';
-    final businessType = property['businessType'] ?? '';
-    
-    return Card(
+    try {
+      final rooms = property['rooms'] as List<dynamic>? ?? [];
+      final propertyType = (property['property_type']?.toString() ?? 'Property');
+      final businessType = (property['business_type']?.toString() ?? '');
+      final propertyName = (property['property_name']?.toString() ?? '${propertyType} Property');
+      
+      return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 8,
       shadowColor: const Color(0xFF4F6CAD).withOpacity(0.3),
@@ -387,7 +480,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
         onTap: () => _navigateToPropertyFrame(property),
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             gradient: LinearGradient(
@@ -435,25 +528,27 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          property['propertyName'] ?? '${propertyType} Property',
+                          propertyName,
                           style: const TextStyle(
-                            fontSize: 22,
+                            fontSize: 20,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF2D3142),
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 4),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: const Color(0xFF4F6CAD).withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             businessType.replaceAll('_', ' ').toUpperCase(),
-                            style: TextStyle(
-                              color: const Color(0xFF4F6CAD),
-                              fontSize: 12,
+                            style: const TextStyle(
+                              color: Color(0xFF4F6CAD),
+                              fontSize: 10,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.5,
                             ),
@@ -463,19 +558,19 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: rooms.isEmpty 
                           ? [Colors.orange, Colors.orangeAccent] 
                           : [Colors.green, Colors.greenAccent],
                       ),
-                      borderRadius: BorderRadius.circular(25),
+                      borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
                           color: (rooms.isEmpty ? Colors.orange : Colors.green).withOpacity(0.3),
-                          blurRadius: 6,
-                          offset: const Offset(0, 3),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
@@ -483,7 +578,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
                       '${rooms.length} Room${rooms.length != 1 ? 's' : ''}',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 13,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -491,11 +586,11 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
                 ],
               ),
               
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -533,7 +628,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
                           color: const Color(0xFF4F6CAD),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       Text(
                         'Ready to Add Rooms',
                         style: TextStyle(
@@ -542,9 +637,9 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
-                        'Click to add ${propertyType.toLowerCase()} rooms',
+                        'Click to add ${propertyType?.toLowerCase() ?? 'property'} rooms',
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey[600],
@@ -564,7 +659,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
                           color: Colors.green,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       Text(
                         'Property Active',
                         style: TextStyle(
@@ -573,7 +668,7 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
                         'Click to manage rooms',
                         style: TextStyle(
@@ -591,6 +686,42 @@ class _CompoundViewScreenState extends State<CompoundViewScreen> {
         ),
       ),
     );
+    } catch (e) {
+      // Handle any errors in building the property card
+      return Card(
+        margin: const EdgeInsets.only(bottom: 16),
+        elevation: 2,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 48,
+                color: Colors.red[300],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Error loading property',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.red[600],
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Property ID: ${property['id'] ?? 'Unknown'}',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[600],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
   }
 
   Widget _buildEmptyState() {
@@ -668,24 +799,140 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
   void initState() {
     super.initState();
     _rooms = List<Map<String, dynamic>>.from(widget.property['rooms'] ?? []);
+    _loadRooms();
+  }
+  
+  Future<void> _loadRooms() async {
+    try {
+      final supabase = Supabase.instance.client;
+      final userId = supabase.auth.currentUser?.id;
+      
+      if (userId == null) {
+        throw Exception('User not logged in');
+      }
+      
+      // Load rooms for this property
+      final response = await supabase
+          .from('rooms')
+          .select('*')
+          .eq('property_id', widget.property['id'])
+          .eq('owner_id', userId);
+      
+      setState(() {
+        _rooms = List<Map<String, dynamic>>.from(response);
+      });
+      
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error loading rooms: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+  
+  Future<void> _createRoom(Map<String, dynamic> roomData, String businessType) async {
+    try {
+      final supabase = Supabase.instance.client;
+      final userId = supabase.auth.currentUser?.id;
+      
+      if (userId == null) {
+        throw Exception('User not logged in');
+      }
+      
+      // Prepare room data for database with null safety
+      Map<String, dynamic> dbRoomData = {
+        'property_id': widget.property['id']?.toString() ?? '',
+        'compound_id': widget.compound.id.toString(),
+        'owner_id': userId.toString(),
+        'business_type': businessType.toString(),
+        'status': 'active',
+      };
+      
+      if (businessType == 'long_stay') {
+        dbRoomData.addAll({
+          'room_name': (roomData['title'] ?? 'Unnamed Room').toString(),
+          'monthly_price': double.tryParse(roomData['price']?.toString() ?? '0') ?? 0.0,
+          'total_quantity': roomData['quantity'] ?? 1,
+          'available_quantity': roomData['available'] ?? 1,
+        });
+      } else {
+        // short_stay
+        dbRoomData.addAll({
+          'room_name': (roomData['roomType'] ?? roomData['title'] ?? 'Unnamed Room').toString(),
+          'nightly_price': double.tryParse(roomData['nightlyPrice']?.toString() ?? '0') ?? 0.0,
+          'max_guests': roomData['maxGuests'] ?? 2,
+          'total_quantity': roomData['quantity'] ?? 1,
+          'available_quantity': roomData['available'] ?? 1,
+          'description': (roomData['description'] ?? '').toString(),
+        });
+      }
+      
+      // Insert room into database
+      final response = await supabase.from('rooms').insert(dbRoomData).select().single();
+      
+      // Create room object for local state
+      final newRoom = Map<String, dynamic>.from(response);
+      
+      setState(() {
+        _rooms.add(newRoom);
+      });
+      
+      widget.onRoomAdded(newRoom);
+      Navigator.pop(context);
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${widget.property['property_type']} room added successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      
+    } catch (e) {
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error creating room: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   void _showAddRoomDialog() {
-    final businessType = widget.property['businessType'];
-    
-    // Use different forms based on business type
-    if (businessType == 'long_stay') {
-      _showLongStayRoomForm();
-    } else if (businessType == 'short_stay') {
-      _showShortStayRoomForm();
-    } else {
-      // For dining or other types, use the original form
-      _showLongStayRoomForm();
+    try {
+      final businessType = widget.property['business_type']?.toString() ?? 'long_stay';
+      
+      print('DEBUG: Opening room dialog for business type: $businessType');
+      print('DEBUG: Property data: ${widget.property}');
+      
+      // Use different forms based on business type
+      if (businessType == 'long_stay') {
+        _showLongStayRoomForm();
+      } else if (businessType == 'short_stay') {
+        _showShortStayRoomForm();
+      } else {
+        // For dining or other types, use the original form
+        _showLongStayRoomForm();
+      }
+    } catch (e) {
+      print('DEBUG: Error in _showAddRoomDialog: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error opening room form: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
   
   void _showLongStayRoomForm() {
-    showModalBottomSheet(
+    try {
+      print('DEBUG: Creating long stay room form...');
+      showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -719,7 +966,7 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Add ${widget.property['propertyType']} Room',
+                    'Add ${widget.property['property_type'] ?? 'Property'} Room',
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -736,34 +983,10 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
             // Form content
             Expanded(
               child: RoomForm(
-                propertyType: widget.property['propertyType'],
-                compoundId: widget.compound.id,
-                onSubmit: (roomData) {
-                  final newRoom = {
-                    'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                    'propertyName': widget.property['propertyName'],
-                    'roomName': roomData['title'],
-                    'price': roomData['price'],
-                    'quantity': roomData['quantity'],
-                    'available': roomData['available'],
-                    'amenities': roomData['amenities'],
-                    'images': roomData['images'],
-                    'systemType': 'long_stay',
-                  };
-                  
-                  setState(() {
-                    _rooms.add(newRoom);
-                  });
-                  
-                  widget.onRoomAdded(newRoom);
-                  Navigator.pop(context);
-                  
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('${widget.property['propertyType']} room added successfully!'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
+                propertyType: widget.property['property_type']?.toString() ?? 'Property',
+                compoundId: widget.compound.id.toString(),
+                onSubmit: (roomData) async {
+                  await _createRoom(roomData, 'long_stay');
                 },
               ),
             ),
@@ -771,13 +994,24 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
         ),
       ),
     );
+    } catch (e) {
+      print('DEBUG: Error in _showLongStayRoomForm: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error creating room form: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
   
   void _showShortStayRoomForm() {
-    final propertyType = widget.property['propertyType'];
-    final isHolidayHome = propertyType == 'Holiday Home';
-    
-    showModalBottomSheet(
+    try {
+      print('DEBUG: Creating short stay room form...');
+      final propertyType = widget.property['property_type']?.toString() ?? '';
+      final isHolidayHome = propertyType == 'Holiday Home';
+      
+      showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -829,37 +1063,10 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
             Expanded(
               child: ShortStayRoomForm(
                 propertyType: propertyType,
-                compoundId: widget.compound.id,
+                compoundId: widget.compound.id.toString(),
                 isHolidayHome: isHolidayHome,
-                onSubmit: (roomData) {
-                  final newRoom = {
-                    'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                    'propertyName': widget.property['propertyName'],
-                    'roomName': isHolidayHome ? propertyType : roomData['roomType'],
-                    'price': roomData['nightlyPrice'],
-                    'maxGuests': roomData['maxGuests'],
-                    'description': roomData['description'],
-                    'quantity': roomData['quantity'],
-                    'available': roomData['available'],
-                    'amenities': roomData['amenities'],
-                    'images': roomData['images'],
-                    'systemType': 'short_stay',
-                    'isHolidayHome': isHolidayHome,
-                  };
-                  
-                  setState(() {
-                    _rooms.add(newRoom);
-                  });
-                  
-                  widget.onRoomAdded(newRoom);
-                  Navigator.pop(context);
-                  
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(isHolidayHome ? 'Holiday Home added successfully!' : '${propertyType} room added successfully!'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
+                onSubmit: (roomData) async {
+                  await _createRoom(roomData, 'short_stay');
                 },
               ),
             ),
@@ -867,13 +1074,22 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
         ),
       ),
     );
+    } catch (e) {
+      print('DEBUG: Error in _showShortStayRoomForm: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error creating short stay room form: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.property['propertyType']} - ${widget.compound.name}'),
+        title: Text('${widget.property['property_type'] ?? 'Property'} - ${widget.compound.name}'),
         backgroundColor: const Color(0xFF4F6CAD),
         foregroundColor: Colors.white,
       ),
@@ -892,7 +1108,7 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.property['propertyName'] ?? '${widget.property['propertyType']} Property',
+                      widget.property['property_name'] ?? '${widget.property['property_type']} Property',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -901,7 +1117,7 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${widget.property['propertyType']} • ${widget.property['businessType'].replaceAll('_', ' ').toUpperCase()}',
+                      '${widget.property['property_type'] ?? 'Property'} • ${(widget.property['business_type'] ?? '').replaceAll('_', ' ').toUpperCase()}',
                       style: const TextStyle(
                         fontSize: 14,
                         color: Colors.grey,
@@ -919,7 +1135,7 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '🏠 ${widget.property['propertyType']} Rooms',
+                  '🏠 ${widget.property['property_type']} Rooms',
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -959,8 +1175,8 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
 
   Widget _buildRoomCard(Map<String, dynamic> room) {
     final amenities = room['amenities'] as List<dynamic>? ?? [];
-    final systemType = room['systemType'] ?? 'long_stay';
-    final price = room['price'] ?? '0';
+    final systemType = room['business_type'] ?? 'long_stay';
+    final price = systemType == 'long_stay' ? room['monthly_price']?.toString() ?? '0' : room['nightly_price']?.toString() ?? '0';
     
     if (systemType == 'short_stay') {
       return _buildShortStayRoomCard(room, amenities, price);
@@ -970,8 +1186,8 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
   }
   
   Widget _buildLongStayRoomCard(Map<String, dynamic> room, List<dynamic> amenities, String price) {
-    final quantity = room['quantity'] ?? 0;
-    final available = room['available'] ?? 0;
+    final quantity = room['total_quantity'] ?? 0;
+    final available = room['available_quantity'] ?? 0;
     
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
@@ -995,7 +1211,7 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        room['propertyName'] ?? room['roomName'] ?? 'Unnamed Property',
+                        room['room_name'] ?? 'Unnamed Room',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -1085,9 +1301,9 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
   }
   
   Widget _buildShortStayRoomCard(Map<String, dynamic> room, List<dynamic> amenities, String price) {
-    final maxGuests = room['maxGuests'] ?? 2;
-    final quantity = room['quantity'] ?? 0;
-    final available = room['available'] ?? 0;
+    final maxGuests = room['max_guests'] ?? 2;
+    final quantity = room['total_quantity'] ?? 0;
+    final available = room['available_quantity'] ?? 0;
     final description = room['description'] ?? '';
     
     return Card(
@@ -1112,7 +1328,7 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        room['propertyName'] ?? 'Unnamed Property',
+                        room['room_name'] ?? 'Unnamed Room',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -1308,7 +1524,7 @@ class _PropertyFrameScreenState extends State<PropertyFrameScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Add your first ${widget.property['propertyType'].toLowerCase()} room',
+              'Add your first ${(widget.property['property_type'] as String?)?.toLowerCase() ?? 'property'} room',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,

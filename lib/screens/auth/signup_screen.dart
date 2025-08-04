@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../theme/app_theme.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -19,7 +20,7 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
   bool _isLoading = false;
-  String _userType = 'tenant'; // 'tenant' or 'landlord'
+  String _userType = 'tenant'; // 'tenant' or 'owner'
 
   @override
   void dispose() {
@@ -39,17 +40,36 @@ class _SignupScreenState extends State<SignupScreen> {
     });
 
     try {
-      // TODO: Implement Supabase signup
-      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+      final supabase = Supabase.instance.client;
       
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account created successfully! Please check your email to verify.'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        Navigator.pop(context);
+      // Sign up user with Supabase Auth
+      final response = await supabase.auth.signUp(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        data: {
+          'full_name': _nameController.text.trim(),
+          'phone': _phoneController.text.trim(),
+          'user_type': _userType,
+        },
+      );
+
+      if (response.user != null) {
+        // Update the user profile in our custom users table
+        await supabase.from('users').update({
+          'full_name': _nameController.text.trim(),
+          'phone': _phoneController.text.trim(),
+          'user_type': _userType,
+        }).eq('id', response.user!.id);
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Account created successfully! Please check your email to verify.'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pop(context);
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -149,18 +169,18 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                       Expanded(
                         child: GestureDetector(
-                          onTap: () => setState(() => _userType = 'landlord'),
+                          onTap: () => setState(() => _userType = 'owner'),
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
-                              color: _userType == 'landlord' ? Colors.green : Colors.transparent,
+                              color: _userType == 'owner' ? Colors.green : Colors.transparent,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              'I\'m a Landlord',
+                              'I\'m an Owner',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: _userType == 'landlord' ? Colors.white : Colors.grey[600],
+                                color: _userType == 'owner' ? Colors.white : Colors.grey[600],
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

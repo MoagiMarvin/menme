@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/compound.dart';
 import '../../widgets/forms/compound_form.dart';
 import 'compound_view_screen.dart';
@@ -11,28 +12,72 @@ class OwnerDashboard extends StatefulWidget {
 }
 
 class _OwnerDashboardState extends State<OwnerDashboard> {
-  // Mock data for demo
-  final List<Compound> _compounds = [
-    Compound(
-      id: '1',
-      name: 'Green Acres',
-      street: '123 Main St',
-      city: 'Polokwane',
-      province: 'Limpopo',
-      postalCode: '0700',
-      description: 'Modern apartments close to University of Limpopo.',
-      amenities: ['WiFi', 'Parking', 'Security'],
-      tags: ['student', 'university', 'affordable'],
-      latitude: -23.9045,
-      longitude: 29.4689,
-      images: [
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb',
-        'https://images.unsplash.com/photo-1465101046530-73398c7f28ca',
-      ],
-    ),
-  ];
-
-  final List<Map<String, dynamic>> _properties = [];
+  // Database data
+  List<Compound> _compounds = [];
+  List<Map<String, dynamic>> _properties = [];
+  bool _isLoading = true;
+  
+  @override
+  void initState() {
+    super.initState();
+    _loadOwnerData();
+  }
+  
+  Future<void> _loadOwnerData() async {
+    try {
+      final supabase = Supabase.instance.client;
+      final userId = supabase.auth.currentUser?.id;
+      
+      if (userId == null) {
+        throw Exception('User not logged in');
+      }
+      
+      // Load compounds owned by current user
+      final compoundsResponse = await supabase
+          .from('compounds')
+          .select('*')
+          .eq('owner_id', userId);
+      
+      // Load properties for compound counts
+      final propertiesResponse = await supabase
+          .from('properties')
+          .select('*, rooms(*)')
+          .eq('owner_id', userId);
+      
+      setState(() {
+        _compounds = (compoundsResponse as List).map((data) => Compound(
+          id: data['id'],
+          name: data['name'] ?? '',
+          street: data['street'] ?? '',
+          city: data['city'] ?? '',
+          province: data['province'] ?? '',
+          postalCode: data['postal_code'] ?? '',
+          description: data['description'] ?? '',
+          amenities: List<String>.from(data['amenities'] ?? []),
+          tags: List<String>.from(data['tags'] ?? []),
+          latitude: data['latitude']?.toDouble() ?? 0.0,
+          longitude: data['longitude']?.toDouble() ?? 0.0,
+          images: List<String>.from(data['image_paths'] ?? []),
+        )).toList();
+        
+        _properties = List<Map<String, dynamic>>.from(propertiesResponse);
+        _isLoading = false;
+      });
+      
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error loading data: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
 
   // Statistics will be calculated from compound properties
   int get totalCompounds => _compounds.length;
@@ -61,6 +106,71 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
   int get occupiedRooms => totalRooms - availableRooms;
 
   double get occupancyRate => totalRooms > 0 ? (occupiedRooms / totalRooms) * 100 : 0;
+
+  Future<void> _createCompound(Map<String, dynamic> compoundData) async {
+    try {
+      final supabase = Supabase.instance.client;
+      final userId = supabase.auth.currentUser?.id;
+      
+      if (userId == null) {
+        throw Exception('User not logged in');
+      }
+      
+      // Insert compound into database
+      final response = await supabase.from('compounds').insert({
+        'owner_id': userId,
+        'name': compoundData['name'],
+        'description': compoundData['description'] ?? '',
+        'street': compoundData['street'],
+        'area': compoundData['suburb'] ?? '', // suburb maps to area
+        'city': compoundData['city'],
+        'province': compoundData['province'],
+        'postal_code': compoundData['postalCode'] ?? '',
+        'latitude': compoundData['latitude'],
+        'longitude': compoundData['longitude'],
+        'amenities': compoundData['amenities'] ?? [],
+        'tags': compoundData['tags'] ?? [],
+        'status': 'active',
+      }).select().single();
+      
+      // Create Compound object and add to local list
+      final newCompound = Compound(
+        id: response['id'],
+        name: response['name'],
+        street: response['street'],
+        city: response['city'],
+        province: response['province'],
+        postalCode: response['postal_code'] ?? '',
+        description: response['description'] ?? '',
+        amenities: List<String>.from(response['amenities'] ?? []),
+        tags: List<String>.from(response['tags'] ?? []),
+        latitude: response['latitude']?.toDouble() ?? 0.0,
+        longitude: response['longitude']?.toDouble() ?? 0.0,
+        images: List<String>.from(response['image_paths'] ?? []),
+      );
+      
+      setState(() {
+        _compounds.add(newCompound);
+      });
+      
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Compound created successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      
+    } catch (e) {
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error creating compound: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
 
   void _showAddCompoundDialog() {
     showModalBottomSheet(
@@ -114,32 +224,8 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
             // Form content
             Expanded(
               child: CompoundForm(
-                onSubmit: (compoundData) {
-                  setState(() {
-                    _compounds.add(
-                      Compound(
-                        id: DateTime.now().millisecondsSinceEpoch.toString(),
-                        name: compoundData['name'],
-                        street: compoundData['street'],
-                        city: compoundData['city'],
-                        province: compoundData['province'],
-                        postalCode: '',
-                        description: '',
-                        amenities: [],
-                        tags: List<String>.from(compoundData['tags']),
-                        latitude: compoundData['latitude'],
-                        longitude: compoundData['longitude'],
-                        images: [],
-                      ),
-                    );
-                  });
-                  Navigator.of(context).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Compound added successfully!'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
+                onSubmit: (compoundData) async {
+                  await _createCompound(compoundData);
                 },
               ),
             ),
@@ -182,26 +268,45 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Quick Stats Cards
-            _buildStatsCards(),
-            
-            const SizedBox(height: 24),
-            
-            // Compounds Section
-            _buildCompoundsSection(),
-            
-            const SizedBox(height: 24),
-            
-            // Quick Actions
-            _buildQuickActions(),
-          ],
-        ),
-      ),
+      body: _isLoading
+          ? const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    color: Color(0xFF4F6CAD),
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Loading dashboard...',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Quick Stats Cards
+                  _buildStatsCards(),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Compounds Section
+                  _buildCompoundsSection(),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Quick Actions
+                  _buildQuickActions(),
+                ],
+              ),
+            ),
     );
   }
 

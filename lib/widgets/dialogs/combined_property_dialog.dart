@@ -60,7 +60,7 @@ class _CombinedPropertyDialogState extends State<CombinedPropertyDialog> {
   }
 
   String _getPropertyNameHint(String? propertyType) {
-    switch (propertyType?.toLowerCase()) {
+    switch ((propertyType ?? '').toLowerCase()) {
       case 'bachelor': return 'e.g., Student Lodge, City Bachelors';
       case 'lodge': return 'e.g., Mountain View Lodge';
       case 'guest house': return 'e.g., Rose Guest House';
@@ -94,7 +94,9 @@ class _CombinedPropertyDialogState extends State<CombinedPropertyDialog> {
       title: const Text('Create New Property'),
       content: SizedBox(
         width: double.maxFinite,
-        child: Form(
+        height: 280,
+        child: SingleChildScrollView(
+          child: Form(
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -121,7 +123,7 @@ class _CombinedPropertyDialogState extends State<CombinedPropertyDialog> {
                 validator: (value) => value == null ? 'Please select business type' : null,
               ),
               
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               
               // Property Type Dropdown
               DropdownButtonFormField<String>(
@@ -133,14 +135,7 @@ class _CombinedPropertyDialogState extends State<CombinedPropertyDialog> {
                 items: _availablePropertyTypes.map<DropdownMenuItem<String>>((pt) => 
                   DropdownMenuItem<String>(
                     value: pt['type'] as String, 
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(pt['type'] as String, style: const TextStyle(fontWeight: FontWeight.w500)),
-                        Text(pt['description'] as String, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-                      ],
-                    )
+                    child: Text(pt['type'] as String, style: const TextStyle(fontWeight: FontWeight.w500))
                   )
                 ).toList(),
                 onChanged: (value) {
@@ -151,7 +146,7 @@ class _CombinedPropertyDialogState extends State<CombinedPropertyDialog> {
                 validator: (value) => value == null ? 'Please select property type' : null,
               ),
               
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               
               // Property Name Field
               TextFormField(
@@ -167,14 +162,15 @@ class _CombinedPropertyDialogState extends State<CombinedPropertyDialog> {
               ),
 
               if (_selectedPropertyType != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
-                  'Give your ${_selectedPropertyType!.toLowerCase()} a unique name guests will recognize',
+                  'Give your ${(_selectedPropertyType ?? '').toLowerCase()} a unique name guests will recognize',
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
               ],
             ],
           ),
+        ),
         ),
       ),
       actions: [
